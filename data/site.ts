@@ -1,3 +1,5 @@
+import { siteUrl } from "@/lib/site-url";
+
 // Everything personal lives here. Change these values first.
 export const site = {
   name: "Rexther",
@@ -22,7 +24,7 @@ export const site = {
     short: "Open to work",
     text: "Open to internships and freelance work from June 2027",
   },
-  url: process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000",
+  url: siteUrl,
   resume: "/resume.pdf",
   github: {
     username: "your-github-username",

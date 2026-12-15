@@ -130,7 +130,7 @@ Add your own in `components/mdx/` and register them in `components/mdx/MDXConten
 | `RESEND_API_KEY`       | The contact form. Without it the form tells visitors to email you directly.                                                                                                   |
 | `CONTACT_FROM_EMAIL`   | Sender address on a domain you verified in Resend, e.g. `Portfolio <hello@yourdomain.com>`. Until then Resend's test sender only delivers to your own Resend account address. |
 | `GITHUB_TOKEN`         | Optional. Turns on the contribution graph on the home page (any token, no scopes needed) and raises the API limit for the "last commit" line.                                 |
-| `NEXT_PUBLIC_SITE_URL` | Your production URL, for the sitemap, canonical links and share images.                                                                                                       |
+| `NEXT_PUBLIC_SITE_URL` | Your production URL, for the sitemap and share images. Optional on Vercel, which fills in its own production domain.                                                          |
 
 Messages go to `site.email` in `data/site.ts`, with the visitor's address as reply-to.
 
