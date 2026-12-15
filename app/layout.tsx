@@ -43,6 +43,8 @@ export const metadata: Metadata = {
     url: "/",
   },
   twitter: { card: "summary_large_image" },
+  // Proves to Google Search Console that this site is yours. Keep it here after verifying.
+  verification: { google: "g14u4qGg7QO2dm-z2J-_smCkCk4ygKvIIGyLu7LffEI" },
 };
 
 export const viewport: Viewport = {
