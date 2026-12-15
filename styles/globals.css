@@ -1,0 +1,430 @@
+@import "tailwindcss";
+@import "lenis/dist/lenis.css";
+
+/*
+ * Colours come from the Rex R logo: lime and black, with white for reading.
+ * Every section sits on one of three grounds, set with data-ground="lime" | "black" | "white"
+ * (white is the default). A ground sets the variables below, so the same utilities
+ * (text-ink, bg-paper, border-rule …) work on all three.
+ *   paper         the ground itself
+ *   paper-raised  a surface on the ground: cards, fields
+ *   ink           main text, and the logo
+ *   graphite      secondary text
+ *   rule          hairlines and borders
+ *   accent        the fill that stands out on this ground: buttons, highlights
+ *   accent-ink    text on an accent fill
+ *   accent-hover  a hovered accent fill, and accent-hover-ink its text
+ *   mark          the logo's colour on this ground
+ */
+:root {
+  --lime: #d8f15a;
+  --black: #111111;
+  --white: #ffffff;
+
+  --radius-sm: 6px;
+  --radius-md: 14px;
+  --radius-lg: 24px;
+
+  color-scheme: light;
+}
+
+:root,
+[data-ground="white"] {
+  --paper: #ffffff;
+  --paper-raised: #f3f4ee;
+  --ink: #111111;
+  --graphite: #5b5f55;
+  --rule: rgb(17 17 17 / 0.13);
+  --accent: #d8f15a;
+  --accent-ink: #111111;
+  --accent-hover: #111111;
+  --accent-hover-ink: #d8f15a;
+  --mark: #111111;
+}
+
+[data-ground="lime"] {
+  --paper: #d8f15a;
+  --paper-raised: #ffffff;
+  --ink: #111111;
+  --graphite: #4b5226;
+  --rule: rgb(17 17 17 / 0.2);
+  --accent: #111111;
+  --accent-ink: #d8f15a;
+  --accent-hover: #ffffff;
+  --accent-hover-ink: #111111;
+  --mark: #111111;
+}
+
+[data-ground="black"] {
+  --paper: #111111;
+  --paper-raised: #1c1c1b;
+  --ink: #ffffff;
+  --graphite: #a4a89b;
+  --rule: rgb(255 255 255 / 0.15);
+  --accent: #d8f15a;
+  --accent-ink: #111111;
+  --accent-hover: #ffffff;
+  --accent-hover-ink: #111111;
+  --mark: #d8f15a;
+}
+
+@theme inline {
+  --color-paper: var(--paper);
+  --color-paper-raised: var(--paper-raised);
+  --color-ink: var(--ink);
+  --color-graphite: var(--graphite);
+  --color-rule: var(--rule);
+  --color-accent: var(--accent);
+  --color-accent-ink: var(--accent-ink);
+  --color-accent-hover: var(--accent-hover);
+  --color-accent-hover-ink: var(--accent-hover-ink);
+  --color-mark: var(--mark);
+  --color-lime: var(--lime);
+  --color-black: var(--black);
+  --color-white: var(--white);
+
+  --font-sans: var(--font-archivo), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, "SF Mono", Menlo, monospace;
+
+  --radius-sm: var(--radius-sm);
+  --radius-md: var(--radius-md);
+  --radius-lg: var(--radius-lg);
+
+  /* Type scale. Reading text gets generous leading; labels stay tight. */
+  --text-label: 0.8125rem;
+  --text-label--line-height: 1.35;
+  --text-meta: 0.875rem;
+  --text-meta--line-height: 1.45;
+  --text-ui: 1rem;
+  --text-ui--line-height: 1.55;
+  --text-read: 1.125rem;
+  --text-read--line-height: 1.65;
+  --text-lede: 1.375rem;
+  --text-lede--line-height: 1.45;
+  --text-h2: 1.75rem;
+  --text-h2--line-height: 1.1;
+  --text-h1: clamp(2.3rem, 1.3rem + 4vw, 4.5rem);
+  --text-h1--line-height: 0.98;
+  --text-section: clamp(2rem, 1.1rem + 3.6vw, 4.25rem);
+  --text-section--line-height: 0.95;
+  --text-display: clamp(2.3rem, 0.4rem + 8.6vw, 10.5rem);
+  --text-display--line-height: 0.86;
+
+  --container-col: 44rem;
+  --container-wide: 52rem;
+  --container-page: 76rem;
+  --container-read: 40rem;
+
+  --ease-out-quint: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@layer base {
+  html {
+    background: var(--paper);
+    color: var(--ink);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  body {
+    @apply font-sans text-ui;
+    min-height: 100dvh;
+    background: var(--paper);
+  }
+
+  [data-ground] {
+    color: var(--ink);
+  }
+
+  ::selection {
+    background: var(--accent);
+    color: var(--accent-ink);
+  }
+
+  /* Anchored sections clear the top bar when you jump to them. */
+  [id] {
+    scroll-margin-top: 4.5rem;
+  }
+
+  /* Sections receive focus after an in-page jump; they don't need a ring. */
+  [tabindex="-1"]:focus {
+    outline: none;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--ink);
+    outline-offset: 3px;
+    border-radius: 2px;
+  }
+}
+
+/* The wide, heavy cut of Archivo used for the name and titles, like the logo's wordmark. */
+@utility font-display {
+  font-family: var(--font-archivo), ui-sans-serif, system-ui, sans-serif;
+  font-stretch: 125%;
+}
+
+/* The content column for plain pages. */
+@utility frame {
+  @apply mx-auto w-full max-w-col px-5 sm:px-8;
+}
+
+/* A surface on the current ground: white cards on lime, pale cards on white. */
+@utility panel {
+  @apply rounded-lg bg-paper-raised;
+}
+
+/* Big chapter headings. */
+@utility section-title {
+  @apply font-display text-section font-black tracking-[-0.015em] text-balance uppercase;
+}
+
+/* Small labels: names of fields, groups and facts. */
+@utility label {
+  @apply text-label font-semibold tracking-[0.01em];
+}
+
+/* A plain text link that reads as a link without decoration noise. */
+@utility link {
+  @apply underline decoration-rule decoration-1 underline-offset-[0.2em] transition-[text-decoration-color] hover:decoration-current;
+}
+
+/* Key words: a lime highlighter stroke behind the text. Used on white and black grounds. */
+@utility highlight {
+  background: linear-gradient(transparent 55%, var(--lime) 55%, var(--lime) 92%, transparent 92%);
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+
+@layer components {
+  /* Long-form reading (case studies). */
+  .prose {
+    @apply font-sans text-read text-ink;
+  }
+  .prose > * + * {
+    margin-top: 1.1em;
+  }
+  .prose > :first-child {
+    margin-top: 0;
+  }
+  .prose h2 {
+    @apply mt-16 font-display text-h2 font-black tracking-tight uppercase;
+  }
+  .prose h3 {
+    @apply mt-10 text-lede font-bold;
+  }
+  .prose h2 + *,
+  .prose h3 + * {
+    margin-top: 0.75em;
+  }
+  .prose a {
+    @apply link;
+  }
+  .prose strong {
+    @apply highlight font-semibold;
+  }
+  .prose ul,
+  .prose ol {
+    padding-left: 1.25em;
+  }
+  .prose ul {
+    list-style: square;
+  }
+  .prose ol {
+    list-style: decimal;
+  }
+  .prose li + li {
+    margin-top: 0.4em;
+  }
+  .prose li::marker {
+    color: var(--ink);
+  }
+  .prose code {
+    @apply rounded-sm bg-paper-raised px-1 py-0.5 font-mono text-[0.85em];
+  }
+  .prose blockquote {
+    @apply border-l-[6px] border-lime pl-5 text-lede;
+  }
+  .prose > :not(.breakout) {
+    max-width: var(--container-read);
+  }
+  .prose > .breakout {
+    @apply my-14;
+  }
+
+  /*
+   * Case studies. A rehype plugin (velite.config.ts) wraps each "## Heading" and its content
+   * in .cs-section; on wider screens the heading sits in a narrow left column like a label.
+   */
+  .prose > .cs-section {
+    max-width: none;
+    margin-top: 5rem;
+  }
+  .prose > .cs-section:first-child {
+    margin-top: 0;
+  }
+  .cs-section > * + * {
+    margin-top: 1.1em;
+  }
+  .cs-section > h2 {
+    margin-top: 0;
+  }
+  .cs-section > h2 + * {
+    margin-top: 0.75em;
+  }
+  .cs-section > .breakout {
+    @apply my-12;
+  }
+  @media (min-width: 48rem) {
+    .cs-section {
+      display: grid;
+      grid-template-columns: 9rem minmax(0, 1fr);
+      column-gap: 2.5rem;
+    }
+    .cs-section > * {
+      grid-column: 2;
+    }
+    .cs-section > h2 {
+      grid-column: 1;
+      grid-row: 1 / span 60;
+      align-self: start;
+      position: sticky;
+      top: 5rem;
+      @apply font-sans text-meta font-bold tracking-normal normal-case;
+    }
+    .cs-section > h2 + * {
+      margin-top: 0;
+    }
+  }
+}
+
+/*
+ * Home chapters fill with their ground. While the 3D scene runs, the chapters it draws
+ * behind (data-scene) are see-through, and the scene paints the same colour.
+ */
+[data-chapter] {
+  background: var(--paper);
+}
+html[data-xp="on"] [data-chapter][data-scene] {
+  background: transparent;
+}
+
+/* A row of teeth along the top edge, in the element's own ground colour. */
+.bite {
+  position: relative;
+}
+.bite::before {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  bottom: 100%;
+  height: clamp(10px, 1.6vw, 18px);
+  background: var(--paper);
+  mask: conic-gradient(from 135deg at 50% 0, #000 90deg, #0000 0) 50% 0 / clamp(20px, 3.2vw, 36px)
+    100%;
+  pointer-events: none;
+}
+
+/* The entry gate never shows again in the same session, or with reduced motion. */
+html[data-entered="1"] [data-gate] {
+  display: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-gate] {
+    display: none;
+  }
+}
+
+/* ---------- Motion ---------- */
+
+/* The logo's tiny arm waves hello when its link is hovered or focused. */
+.rex-arm {
+  transform-box: view-box;
+  transform-origin: 206px 272px;
+}
+@keyframes wave {
+  20% {
+    transform: rotate(-13deg);
+  }
+  45% {
+    transform: rotate(5deg);
+  }
+  70% {
+    transform: rotate(-9deg);
+  }
+  100% {
+    transform: rotate(0);
+  }
+}
+.group:hover .rex-arm,
+.group:focus-visible .rex-arm {
+  animation: wave 0.9s var(--ease-out-quint);
+}
+
+@keyframes blink {
+  50% {
+    opacity: 0.3;
+  }
+}
+@keyframes marquee {
+  to {
+    transform: translateX(-50%);
+  }
+}
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+.blink {
+  animation: blink 1.4s steps(2, jump-none) infinite;
+}
+.marquee {
+  animation: marquee 32s linear infinite;
+}
+.appear-after {
+  animation: appear 0.6s ease-out both;
+  animation-delay: var(--delay, 0.6s);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* The gate's logo waves once when loading finishes. */
+[data-wave] .rex-arm {
+  animation: wave 0.9s var(--ease-out-quint) 0.15s;
+}
+
+/*
+ * Printing (and `npm run resume:pdf`): letter paper, white, no site chrome. Type sizes are in
+ * rem, so a smaller root size scales the whole resume to fit one page.
+ */
+@media print {
+  @page {
+    size: letter;
+    margin: 0.55in 0.6in;
+  }
+  html,
+  body {
+    background: #ffffff;
+    font-size: 13.5px;
+  }
+  nextjs-portal {
+    display: none !important;
+  }
+  a {
+    text-decoration: none !important;
+  }
+}

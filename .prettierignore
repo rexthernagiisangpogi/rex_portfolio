@@ -1,0 +1,6 @@
+.next
+.velite
+.npm-cache
+node_modules
+public
+package-lock.json

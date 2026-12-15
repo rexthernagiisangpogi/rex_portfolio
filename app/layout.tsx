@@ -1,0 +1,94 @@
+import { Analytics } from "@vercel/analytics/next";
+import { SpeedInsights } from "@vercel/speed-insights/next";
+import type { Metadata, Viewport } from "next";
+import { Archivo, Geist_Mono } from "next/font/google";
+import type { ReactNode } from "react";
+
+import { CommandPalette } from "@/components/layout/CommandPalette";
+import { Footer } from "@/components/layout/Footer";
+import { Hud } from "@/components/layout/Hud";
+import { SmoothScroll } from "@/components/layout/SmoothScroll";
+import { site } from "@/data/site";
+import { getProjects, projectTypeLabels } from "@/lib/content";
+import "@/styles/globals.css";
+
+// One family for everything: wide and black for the name and titles, normal width to read.
+const archivo = Archivo({
+  subsets: ["latin"],
+  axes: ["wdth"],
+  variable: "--font-archivo",
+  display: "swap",
+});
+
+const geistMono = Geist_Mono({
+  subsets: ["latin"],
+  variable: "--font-geist-mono",
+  display: "swap",
+});
+
+export const metadata: Metadata = {
+  metadataBase: new URL(site.url),
+  title: {
+    default: `${site.fullName}, ${site.role.toLowerCase()}`,
+    template: `%s | ${site.fullName}`,
+  },
+  description: site.description,
+  authors: [{ name: site.fullName, url: site.url }],
+  icons: { icon: "/favicon.svg" },
+  openGraph: {
+    type: "website",
+    siteName: site.fullName,
+    title: `${site.fullName}, ${site.role.toLowerCase()}`,
+    description: site.description,
+    url: "/",
+  },
+  twitter: { card: "summary_large_image" },
+};
+
+export const viewport: Viewport = {
+  themeColor: "#d8f15a",
+  colorScheme: "light",
+};
+
+// Runs before first paint: visitors who already entered this session skip the gate.
+const enteredScript = `try{if(sessionStorage.getItem("rx-entered")==="1")document.documentElement.dataset.entered="1"}catch(e){}`;
+
+export default function RootLayout({ children }: { children: ReactNode }) {
+  const paletteProjects = getProjects().map((p) => ({
+    slug: p.slug,
+    title: p.title,
+    typeLabel: projectTypeLabels[p.type],
+  }));
+
+  return (
+    <html
+      lang="en"
+      suppressHydrationWarning
+      className={`${archivo.variable} ${geistMono.variable}`}
+    >
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: enteredScript }} />
+        {/* Without JavaScript there is no way through the gate, so don't show it. */}
+        <noscript>
+          <style>{`[data-gate]{display:none!important}`}</style>
+        </noscript>
+      </head>
+      <body>
+        <SmoothScroll>
+          <a
+            href="#main"
+            className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[70] focus:rounded-full focus:bg-black focus:px-4 focus:py-2 focus:text-lime"
+          >
+            Skip to content
+          </a>
+          <Hud />
+          <main id="main">{children}</main>
+          <Footer />
+          <CommandPalette projects={paletteProjects} />
+        </SmoothScroll>
+        <Analytics />
+        <SpeedInsights />
+      </body>
+    </html>
+  );
+}

@@ -1,0 +1,59 @@
+---
+title: ArnisAssess
+tagline: Arnis skill assessment app
+summary: A mobile app that helps PE teachers grade Arnis, the Filipino martial art. The teacher photographs a student's stance or strike, the app compares the pose with a reference, and scores it on a four-level rubric with written feedback.
+type: vision
+date: 2026-12-01
+role: Developer
+duration: Nov 2026 to now
+status: In development
+tags: [Pose detection, Teacher and student roles, Offline-ready]
+tools: [React Native, TypeScript, Firebase, MediaPipe, Jest]
+cover: /images/work/arnisassess/cover.jpg
+coverAlt: The ArnisAssess logo, two crossed gold arnis sticks inside camera-frame corners, on navy.
+coverCaption: "The app icon: crossed arnis sticks inside a camera frame."
+demo:
+  src: /images/work/arnisassess/demo.mp4
+  poster: /images/work/arnisassess/demo.jpg
+  alt: "A screen recording of ArnisAssess: a student's dashboard, the Arnis fundamentals, sections and profile, then the teacher's dashboard and sections."
+  caption: The app on a phone, as a student and then as a teacher.
+resume:
+  - "Built a React Native app that scores Arnis strikes and stances from one photo with MediaPipe pose detection, on a four-level rubric with written feedback."
+  - "Limited grading to server-assigned teacher accounts and checked every read and write with Firestore security rules, so students only see their own section's grades."
+featured: true
+---
+
+## The problem
+
+Grading Arnis by eye is slow and hard to keep consistent. A teacher has to watch every student's strikes, stances and footwork, then turn what they saw into a score and comments for each one.
+
+## What I built
+
+ArnisAssess is a React Native app for Android and iOS with two roles:
+
+- **Teachers** create class sections, confirm which students join, and assess them. They pick a skill, such as _Strike 1_ or _Triangle stepping_, and photograph the student.
+- **Students** request to join a section, study the fundamentals and the rubric in the app, and see their own grades and feedback.
+
+## How the grading works
+
+The app runs MediaPipe pose detection on the photo and measures the body: joint angles, stance width, balance and alignment. It compares those measurements with a validated reference pose for the same skill.
+
+Each comparison becomes a score from 1 (_Beginning_) to 4 (_Advanced_) across four rubric areas:
+
+1. Accuracy of strikes
+2. Footwork and stance
+3. Body coordination
+4. Overall skill execution
+
+The app then writes the feedback: what the student did well, what to improve, and what to practise next. The teacher can adjust any score before saving it.
+
+<Callout title="Fourteen skills">
+  From single strikes and blocks to stances, stepping patterns and a complete sequence.
+</Callout>
+
+## Built to be trusted
+
+- Only accounts with a server-assigned teacher role can create sections or save grades. A student can't give themselves the teacher role from the app.
+- Firestore security rules check every read and write against the student's confirmed section.
+- Signed-in sessions survive going offline, and Firestore queues changes until the connection is back.
+- The scoring logic has unit tests.

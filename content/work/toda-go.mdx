@@ -1,0 +1,36 @@
+---
+title: TODA-GO
+tagline: Tricycle booking app
+summary: A Flutter app that connects passengers with tricycle drivers from local TODA terminals. Passengers book a ride and track it on a live map; drivers see nearby passengers, chat with them, and rate each trip.
+type: mobile
+date: 2025-11-23
+role: Developer
+duration: Nov 2025
+tags: [Live map, Passenger and driver apps, Ratings and chat]
+tools: [Flutter, Dart, Firebase, Google Maps, ML Kit]
+cover: /images/work/toda-go/cover.jpg
+coverAlt: The TODA-GO logo, a tricycle with “TODA Go” on its sidecar, on yellow.
+coverCaption: "The TODA-GO logo."
+resume:
+  - "Built a Flutter app where passengers book a tricycle from their TODA terminal and follow the driver on a live map, so no one has to wait by the road."
+  - "Verified drivers by reading Philippine licence numbers from a photo with ML Kit, and sent ride and chat alerts with Firebase Cloud Messaging."
+featured: true
+---
+
+## The problem
+
+In many Philippine towns, getting a tricycle means walking to a TODA terminal or waiting by the road and hoping one passes. Drivers can't see who needs a ride, and passengers can't see where their driver is.
+
+## What I built
+
+TODA-GO is a Flutter app with a passenger side and a driver side:
+
+- **Passengers** choose their TODA terminal, request a ride and follow the driver on a live map. They can cancel, chat with the driver, and rate the trip.
+- **Drivers** see waiting passengers on the map, accept rides and message passengers. When a passenger cancels, their pin disappears from every driver's map straight away.
+
+## Details that matter
+
+- **Driver verification:** drivers photograph their licence, and ML Kit text recognition reads the Philippine licence number from the picture.
+- **Notifications:** Firebase Cloud Messaging alerts drivers and passengers about new rides and messages.
+- **Trust:** ratings and reviews on both sides, plus onboarding and a how-to-use guide for first-time users.
+- **Language:** the interface is translated into Filipino and Cebuano, along with English and many other languages.
