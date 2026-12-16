@@ -7,15 +7,15 @@ The look comes from the Rex R logo: a T-Rex head shaped into an R, lime on black
 for reading. The home page is a cinematic scroll through eleven chapters. Behind them, one 3D
 scene stays on screen and its camera walks along a route as you scroll:
 
-| Chapter         | What happens                                                                                                           |
-| --------------- | ---------------------------------------------------------------------------------------------------------------------- |
-| Gate            | The logo fills with black while the scene loads, then "Enter the portfolio" zooms through the Rex's eye.               |
-| Home            | Your name, huge, black on lime. Halftone dots fly in and settle into your portrait, like a screen print.               |
-| Intro, Proof    | Big statements that rise in and slide out. Your portrait scatters back into dots.                                      |
-| Portal          | A T-Rex made of halftone dots walks in from below, seen from above then from behind, and bursts apart at the projects. |
-| Work            | Your projects on curved screens over a lime dig-site grid; scrolling turns the ring. Click a screen to open it.        |
-| About … Journey | Normal scrolling sections on white (certificates on black). The journey is a trail of footprints.                      |
-| Contact         | Back on lime: your portrait reassembles beside the contact form (hidden on phones, where there's no room).             |
+| Chapter         | What happens                                                                                                                                     |
+| --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Gate            | The logo fills with black while the scene loads, then "Enter the portfolio" zooms through the Rex's eye.                                         |
+| Home            | Your name, huge, black on lime, over your photo. As you scroll, the logo leans, opens its mouth, eats the other letters and runs off the screen. |
+| Intro, Proof    | Big statements that rise in and slide out beside your photo, which sinks away before the T-Rex.                                                  |
+| Portal          | A T-Rex made of halftone dots walks in from below, seen from above then from behind, and bursts apart at the projects.                           |
+| Work            | Your projects on curved screens over a lime dig-site grid; scrolling turns the ring. Click a screen to open it, or its phone to try the app.     |
+| About … Journey | Normal scrolling sections on white (certificates on black). The journey is a trail of footprints.                                                |
+| Contact         | Back on lime: you again, full length, beside the contact form (hidden on phones, where there's no room).                                         |
 
 The footer is black with a row of teeth along its top edge and the full logo. On wide screens a
 trail of footprints in the bottom-left corner fills in as you move through the chapters.
@@ -24,8 +24,7 @@ Other routes: `/projects/[slug]` (one case study each) and `/resume`. Old URLs (
 `/now`, `/contact`) redirect to the matching chapter (see `next.config.ts`).
 
 With reduced motion turned on, or without WebGL, there is no gate and no 3D: the chapters show
-on their own ground colours, and the home chapter shows a still black-and-lime print of your
-portrait.
+on their own ground colours, and the home chapter shows your photo as a plain image.
 
 ## Run it
 
@@ -55,13 +54,31 @@ and name are real; lines marked `TODO` still need your details (email, links, to
 5. **`data/skills.ts`**: skills by group. The count next to a skill is how many projects list it in their `tools`.
 6. **`data/certificates.ts`**: certificates and awards, with optional images in `public/images/certificates/`.
 7. **`data/journey.ts`**: the timeline. The last entry is where you're headed next.
-   - **Your portrait in 3D** is `public/images/me/portrait-cutout.png`: your photo with a transparent background. Replace it with a new cut-out (PNG, transparent background, head and shoulders) to change the halftone portrait.
-8. **`data/experience.ts`**: the resume summary, roles and education.
+   - **Your photos** are `public/images/me/portrait.webp` (waist up, home page) and `portrait-full.webp` (head to toe, contact). Both have transparent backgrounds. The resume has its own, `resume-photo.jpg`.
+8. **`data/experience.ts`**: the resume title, summary, skills, roles and education.
 9. **`content/work/*.mdx`**: one file per project. The three included projects are samples; replace them.
-10. **`public/resume.pdf`**: replace the placeholder with your real resume.
+10. **The resume** is the `/resume` page. After changing it, run `npm run resume:pdf` (with the site running) to refresh `public/resume.pdf`. The Word file, `/resume.docx`, is made from the same data on every build.
 11. **`public/images/work/<slug>/`**: screenshots for each project. PNG, JPG and WebP are optimised by `next/image`; SVG is served as-is.
 
 The sidebar's sections, groups and counts are set in `lib/navigation.ts`. To add a home section, add it there and give its `<section>` the same `id`.
+
+### The live apps
+
+Each project page opens with a phone: first a looping recording, then, once the visitor presses a
+"Try" button, the app itself in the same frame (full screen on phones). The `app` block in a
+project's frontmatter turns this on. The apps are static files in `public/apps/`, built from each
+app's own source by the scripts in `playground/`. Rebuild one after changing the app:
+
+| App         | What runs in the browser                                                                                            | Rebuild                                                     |
+| ----------- | ------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------- |
+| ArnisAssess | The React Native app itself, with its pose model and grading.                                                       | `cd playground/arnisassess && npm install && npm run build` |
+| TODA-GO     | The Flutter app itself. A pretend driver answers bookings; the map is OpenStreetMap.                                | `bash playground/toda-go/build.sh` (needs Flutter 3.35)     |
+| Senyas      | A web version of the Kotlin app, with its text, icons, clips and landmark word model (not its second, YOLO, model). | `cd playground/senyas && npm install && npm run build`      |
+
+None of them touch your real Firebase projects: accounts, students and riders are made up (see
+`shims/seed.ts` and `demo.dart`) and everything is forgotten when the page closes. Camera pictures
+are read on the visitor's device. By default the scripts look for the sources in `~/ArnisAssess`,
+`~/senyas` and `~/Downloads/TODA-GO-main`; set `ARNIS_SRC`, `SENYAS_SRC` or `TODA_SRC` to change that.
 
 ### Add a project
 
@@ -166,7 +183,7 @@ bar switches colour to match whatever band is under it.
 - `lib/navigation.ts` lists the chapters in page order. Each chapter's `<section>` has a matching `id` and `data-chapter`.
 - `components/experience/ScrollDriver.tsx` turns the scroll position into a chapter position (`xp.c`: 2.5 means halfway through chapter 2).
 - `components/experience/scene/path.ts` is the camera route: a key per chapter position. Change a key to move the camera.
-- `components/experience/scene/` holds the pieces: `Portrait` (the halftone dots, from your cut-out photo), `TRex` (the walking dot T-Rex, lofted from cross-sections and rigged with a small skeleton), `Backdrop` (the dig-site grid and lime spores) and `Screens` (the project screens). `Scene.tsx` fades the background between lime and black with the chapters.
+- `components/experience/scene/` holds the pieces: `Portrait` (your two cut-out photos), `TRex` (the walking dot T-Rex, lofted from cross-sections and rigged with a small skeleton), `Backdrop` (the dig-site grid and lime spores) and `Screens` (the project screens). `Scene.tsx` fades the background between lime and black with the chapters.
 - `components/experience/Kinetic.tsx` animates headings with GSAP SplitText, tied to scrolling.
 - `components/chapters/` holds the content of each chapter.
 

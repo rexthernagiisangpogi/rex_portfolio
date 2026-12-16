@@ -15,11 +15,18 @@ coverCaption: "The app icon: crossed arnis sticks inside a camera frame."
 demo:
   src: /images/work/arnisassess/demo.mp4
   poster: /images/work/arnisassess/demo.jpg
-  alt: "A screen recording of ArnisAssess: a student's dashboard, the Arnis fundamentals, sections and profile, then the teacher's dashboard and sections."
-  caption: The app on a phone, as a student and then as a teacher.
+  alt: "A screen recording of ArnisAssess: the teacher's dashboard, a section's students, choosing a skill, and the automatic grade."
+app:
+  src: /apps/arnisassess/index.html
+  bar: "#0F2A4A"
+  barText: light
+  starts:
+    - { label: Try it as a teacher, query: as=teacher }
+    - { label: Try it as a student, query: as=student }
+  note: "The app's own code, running in your browser with made-up students. Photos stay on your device."
 resume:
-  - "Built a React Native app that scores Arnis strikes and stances from one photo with MediaPipe pose detection, on a four-level rubric with written feedback."
-  - "Limited grading to server-assigned teacher accounts and checked every read and write with Firestore security rules, so students only see their own section's grades."
+  - "Built a React Native app that scores Arnis strikes and stances from one photo and writes the feedback."
+  - "Secured grades with server-assigned teacher roles and Firestore rules, so students see only their own."
 featured: true
 ---
 

@@ -11,3 +11,7 @@ next-env.d.ts
 .DS_Store
 .vercel
 public/static
+
+# Copies and builds made by the scripts in /playground
+playground/*/.app
+playground/*/package-lock.json

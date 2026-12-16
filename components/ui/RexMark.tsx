@@ -42,6 +42,15 @@ export const MARK_JAW =
 
 export const MARK_NAPE = "M0 60.2L150 10L172 140.1L0 140.1Z";
 
+/* MARK_JAW cut at the hips, so the logo can run (see components/chapters/HeroName.tsx). Each leg
+ * reaches up inside the torso, which hides the joint as the leg swings. */
+export const MARK_TORSO =
+  "M0 140.1L211.2 140.1L314.6 180L295 239.5L181 245.6L187.4 248.2L202.6 256.8L219 290L214.2 295L213 295.1L208 288L128 288L101 250.2L89.9 250.2L89.9 288L0 288Z";
+
+export const MARK_LEG_BACK = "M0 240L89.9 240L89.9 389.8L0 389.8Z";
+
+export const MARK_LEG_FRONT = "M101 250.2L150 232L190 262L279.6 389.8L200 389.8Z";
+
 type RexMarkProps = ComponentProps<"svg"> & {
   /** Read out to screen readers. Leave out when text next to the mark already names it. */
   title?: string;

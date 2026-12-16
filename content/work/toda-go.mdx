@@ -7,13 +7,26 @@ date: 2025-11-23
 role: Developer
 duration: Nov 2025
 tags: [Live map, Passenger and driver apps, Ratings and chat]
-tools: [Flutter, Dart, Firebase, Google Maps, ML Kit]
+tools: [Flutter, Dart, Node.js, Firebase, Google Maps, ML Kit]
 cover: /images/work/toda-go/cover.jpg
 coverAlt: The TODA-GO logo, a tricycle with “TODA Go” on its sidecar, on yellow.
 coverCaption: "The TODA-GO logo."
+demo:
+  src: /images/work/toda-go/demo.mp4
+  poster: /images/work/toda-go/demo.jpg
+  alt: "A screen recording of TODA-GO: a passenger requests a ride on the map and a driver accepts it."
+app:
+  src: /apps/toda-go/index.html
+  bar: "#082FBD"
+  barText: light
+  starts:
+    - { label: Try it as a passenger, query: as=passenger }
+    - { label: Try it as a driver, query: as=driver }
+  note: "The app's own code, running in your browser with made-up riders. A pretend driver answers your bookings."
 resume:
-  - "Built a Flutter app where passengers book a tricycle from their TODA terminal and follow the driver on a live map, so no one has to wait by the road."
-  - "Verified drivers by reading Philippine licence numbers from a photo with ML Kit, and sent ride and chat alerts with Firebase Cloud Messaging."
+  - "Built a Flutter app where passengers book a tricycle and follow the driver on a live map."
+  - "Wrote a Node.js Cloud Function that sends ride alerts to drivers and passengers, from request to arrival."
+  - "Read licence numbers from a photo with ML Kit, so drivers don't have to type them in."
 featured: true
 ---
 

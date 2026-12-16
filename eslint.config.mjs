@@ -12,5 +12,13 @@ export default defineConfig([
     files: ["components/experience/scene/**"],
     rules: { "react-hooks/immutability": "off" },
   },
-  globalIgnores([".next/**", ".velite/**", ".npm-cache/**", "out/**", "next-env.d.ts"]),
+  globalIgnores([
+    ".next/**",
+    ".velite/**",
+    ".npm-cache/**",
+    "out/**",
+    "playground/**",
+    "public/**",
+    "next-env.d.ts",
+  ]),
 ]);

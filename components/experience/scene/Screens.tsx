@@ -174,7 +174,11 @@ function Screen({
           position={[Math.sin(phoneAngle) * PHONE_DEPTH, 0, Math.cos(phoneAngle) * PHONE_DEPTH]}
           rotation={[0, Math.PI + phoneAngle, 0]}
           renderOrder={1}
-          onClick={() => router.push(`/projects/${project.slug}`)}
+          onClick={(e) => {
+            // The phone is where the app can be tried, so it opens there.
+            e.stopPropagation();
+            router.push(`/projects/${project.slug}#try`);
+          }}
         >
           <planeGeometry args={[phoneSize[0], phoneSize[1]]} />
         </mesh>

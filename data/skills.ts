@@ -14,7 +14,7 @@ export const skills = [
   {
     group: "AI and vision",
     note: "How my apps see and understand.",
-    items: ["MediaPipe", "TensorFlow Lite", "YOLOv8", "ML Kit", "three.js"],
+    items: ["MediaPipe", "TensorFlow Lite", "YOLO26n", "ML Kit", "three.js"],
   },
   {
     group: "Backend and tools",

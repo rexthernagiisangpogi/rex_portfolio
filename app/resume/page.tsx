@@ -7,39 +7,26 @@ import type { ReactNode } from "react";
 import { CopyLinkButton } from "@/components/sections/CopyLinkButton";
 import { Button } from "@/components/ui/Button";
 import { certificates } from "@/data/certificates";
-import { education, experience, resumeSummary } from "@/data/experience";
+import { education, experience, resumeRole, resumeSkills, resumeSummary } from "@/data/experience";
 import { site } from "@/data/site";
-import { skills } from "@/data/skills";
-import { getProjects, projectTypeLabels, type Project } from "@/lib/content";
-import { formatMonth } from "@/lib/utils";
+import { projectTypeLabels } from "@/lib/content";
+import { getResumeLinks, getResumeProjects, projectPeriod } from "@/lib/resume";
+import { cn, formatMonth } from "@/lib/utils";
 
 export const metadata: Metadata = {
   title: "Resume",
   description: `${site.name}'s experience, education, projects and skills.`,
 };
 
-/** "Nov 2026 to now" reads as "Nov 2026 – Present" on a resume; no duration, just the year. */
-function period(project: Project) {
-  if (!project.duration) return String(project.year);
-  return project.duration.replace(/ to now$/, " – Present").replace(/ to /, " – ");
-}
-
 /**
  * A one-page, document-style resume: header with your photo, then summary, education,
  * experience, projects, skills, and certificates and awards. It prints cleanly, and
- * `npm run resume:pdf` saves it as public/resume.pdf, so the PDF always matches this page.
+ * `npm run resume:pdf` saves it as public/resume.pdf. The Word version is built from the same
+ * data in app/resume.docx/route.ts.
  */
 export default function ResumePage() {
-  const projects = getProjects().slice(0, 3);
-  // The site link only makes sense once the site has its real address.
-  const siteHost = site.url.includes("localhost") ? null : site.url.replace(/^https?:\/\//, "");
-  const links = [
-    ...(siteHost ? [{ href: site.url, label: siteHost }] : []),
-    ...site.socials.map((s) => ({
-      href: s.href,
-      label: s.href.replace(/^https?:\/\/(www\.)?/, ""),
-    })),
-  ];
+  const projects = getResumeProjects();
+  const links = getResumeLinks();
 
   return (
     <div className="mx-auto w-full max-w-wide px-5 pt-24 pb-24 sm:px-8 md:pt-28 print:max-w-none print:p-0">
@@ -51,10 +38,16 @@ export default function ResumePage() {
           <ArrowLeft className="size-4" aria-hidden />
           Back to portfolio
         </Link>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
           <CopyLinkButton />
+          <Button asChild size="sm" variant="outline">
+            <a href={site.resume.word} download={`${site.resume.fileName}.docx`}>
+              <Download aria-hidden />
+              Download Word
+            </a>
+          </Button>
           <Button asChild size="sm">
-            <a href={site.resume} download>
+            <a href={site.resume.pdf} download={`${site.resume.fileName}.pdf`}>
               <Download aria-hidden />
               Download PDF
             </a>
@@ -68,13 +61,13 @@ export default function ResumePage() {
             <h1 className="font-display text-[clamp(1.45rem,0.9rem+2.1vw,2.1rem)] leading-none font-black tracking-[-0.01em] uppercase">
               {site.fullName}
             </h1>
-            <p className="mt-2 text-lede leading-snug font-semibold">{site.role}</p>
+            <p className="mt-2 text-lede leading-snug font-semibold">{resumeRole}</p>
             <p className="mt-2 text-meta text-graphite">
               <a href={`mailto:${site.email}`} className="link">
                 {site.email}
               </a>
-              <Sep />
-              {site.location}
+              <Sep className="max-sm:hidden" />
+              <span className="max-sm:block">{site.location}</span>
             </p>
             {links.length > 0 && (
               <p className="mt-0.5 text-meta text-graphite">
@@ -168,7 +161,7 @@ export default function ResumePage() {
                   <Sep />
                   {projectTypeLabels[p.type]}
                   <Sep />
-                  <span className="whitespace-nowrap">{period(p)}</span>
+                  <span className="whitespace-nowrap">{projectPeriod(p)}</span>
                 </p>
                 <p className="text-graphite">Tech: {p.tools.join(", ")}</p>
                 <Bullets items={p.resume.length > 0 ? p.resume : [p.summary]} />
@@ -179,7 +172,7 @@ export default function ResumePage() {
 
         <Block title="Technical skills">
           <dl className="space-y-1">
-            {skills.map((g) => (
+            {resumeSkills.map((g) => (
               <div key={g.group} className="sm:flex sm:gap-1.5">
                 <dt className="font-bold">{g.group}:</dt>
                 <dd>{g.items.join(", ")}</dd>
@@ -211,9 +204,9 @@ export default function ResumePage() {
   );
 }
 
-function Sep() {
+function Sep({ className }: { className?: string }) {
   return (
-    <span aria-hidden className="mx-2 text-graphite/60">
+    <span aria-hidden className={cn("mx-2 text-graphite/60", className)}>
       |
     </span>
   );

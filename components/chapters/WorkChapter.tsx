@@ -17,6 +17,7 @@ export function WorkChapter() {
     tools: p.tools,
     cover: p.cover,
     coverAlt: p.coverAlt,
+    live: Boolean(p.app),
   }));
   const ticker = Array.from({ length: 8 }, () => "Selected works");
 

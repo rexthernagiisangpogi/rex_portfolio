@@ -107,7 +107,9 @@ export default async function ProjectPage({ params }: Props) {
             src={project.demo.src}
             poster={project.demo.poster}
             label={project.demo.alt}
+            title={project.title}
             caption={project.demo.caption}
+            app={project.app}
           />
         )}
       </div>

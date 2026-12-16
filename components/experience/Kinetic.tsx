@@ -5,13 +5,11 @@ import { SplitText } from "gsap/SplitText";
 import { useEffect, useRef, type ElementType, type ReactNode } from "react";
 
 import { useReducedMotion } from "@/components/experience/hooks";
-import { clamp01, subscribe, xp } from "@/components/experience/state";
+import { clamp01 } from "@/components/experience/state";
 
 gsap.registerPlugin(SplitText);
 
 type Mode =
-  /** The home title: rises in when the visitor enters, then shatters as they scroll on. */
-  | "hero"
   /** Text in a pinned chapter: rises in at the start of the pin, slides out at the end. */
   | "pinned"
   /** Text in a normal section: rises in once as it scrolls into view. */
@@ -26,8 +24,6 @@ type Props = {
   hidden?: boolean;
   children: ReactNode;
 };
-
-const rand = gsap.utils.random;
 
 /**
  * Animated text tied to scrolling. The text is plain HTML first, so it reads correctly
@@ -45,8 +41,6 @@ export function Kinetic({ as: Tag = "div", mode, className, id, hidden, children
     let cancelled = false;
     let split: SplitText | null = null;
     let scrollTl: gsap.core.Timeline | null = null;
-    let intro: gsap.core.Tween | null = null;
-    let unsubscribe = () => {};
 
     const progress = () => {
       const vh = window.innerHeight;
@@ -68,23 +62,7 @@ export function Kinetic({ as: Tag = "div", mode, className, id, hidden, children
       const tl = gsap.timeline({ paused: true, defaults: { ease: "none" } });
       tl.to({}, { duration: 1 }, 0); // the timeline spans exactly 0 → 1 of the scroll
 
-      if (mode === "hero") {
-        // Shatter: every letter flies off in its own direction, in random order.
-        // Elements marked data-kinetic-extra (your logo, standing in for the R) go with them.
-        tl.to(
-          [...self.chars, ...el.querySelectorAll("[data-kinetic-extra]")],
-          {
-            x: () => rand(-260, 260),
-            y: () => rand(-180, 180),
-            rotation: () => rand(-50, 50),
-            opacity: 0,
-            duration: 0.35,
-            ease: "power2.in",
-            stagger: { each: 0.012, from: "random" },
-          },
-          0.3,
-        );
-      } else if (mode === "pinned") {
+      if (mode === "pinned") {
         tl.from(
           self.words,
           {
@@ -120,46 +98,23 @@ export function Kinetic({ as: Tag = "div", mode, className, id, hidden, children
       return tl;
     };
 
-    const playIntro = (self: SplitText) => {
-      intro?.kill();
-      intro = gsap.fromTo(
-        self.lines,
-        { yPercent: 110 },
-        { yPercent: 0, duration: 1.3, ease: "expo.out", stagger: 0.12, delay: 0.35 },
-      );
-    };
-
     document.fonts.ready.then(() => {
       if (cancelled) return;
       split = SplitText.create(el, {
-        type: mode === "hero" ? "lines,chars" : "lines,words,chars",
-        mask: mode === "hero" ? "lines" : "words",
+        type: "lines,words,chars",
+        mask: "words",
         autoSplit: true,
         onSplit(self) {
-          if (mode === "hero") {
-            if (xp.entered) gsap.set(self.lines, { yPercent: 0 });
-            else gsap.set(self.lines, { yPercent: 110 });
-          }
           return build(self);
         },
       });
 
-      if (mode === "hero" && split) {
-        const s = split;
-        if (!xp.entered) {
-          unsubscribe = subscribe(() => {
-            if (xp.entered && !intro) playIntro(s);
-          });
-        }
-      }
       gsap.ticker.add(update);
     });
 
     return () => {
       cancelled = true;
-      unsubscribe();
       gsap.ticker.remove(update);
-      intro?.kill();
       scrollTl?.kill();
       split?.revert();
     };

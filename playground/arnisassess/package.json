@@ -1,0 +1,22 @@
+{
+  "name": "arnisassess-web",
+  "private": true,
+  "type": "module",
+  "scripts": { "build": "node build.mjs" },
+  "dependencies": {
+    "@mediapipe/tasks-vision": "^0.10.21",
+    "@react-navigation/material-top-tabs": "^7.8.3",
+    "@react-navigation/native": "^7.4.1",
+    "@react-navigation/native-stack": "^7.19.2",
+    "base64-js": "^1.5.1",
+    "esbuild": "^0.25.0",
+    "jpeg-js": "^0.4.4",
+    "react": "19.2.3",
+    "react-dom": "19.2.3",
+    "react-native-pager-view": "^10.0.3",
+    "react-native-safe-area-context": "^5.10.0",
+    "react-native-screens": "^4.28.0",
+    "react-native-tab-view": "^4.0.0",
+    "react-native-web": "^0.21.0"
+  }
+}

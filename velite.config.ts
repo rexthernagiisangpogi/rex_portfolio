@@ -72,6 +72,16 @@ const projects = defineCollection({
           caption: s.string().optional(),
         })
         .optional(),
+      /** The app itself, running in the phone (see PhoneDemo and /playground). Needs `demo`. */
+      app: s
+        .object({
+          src: s.string(),
+          bar: s.string(),
+          barText: s.enum(["light", "dark"]),
+          starts: s.array(s.object({ label: s.string(), query: s.string().optional() })).min(1),
+          note: s.string().optional(),
+        })
+        .optional(),
       outcome: s.string().optional(),
       /**
        * Two or three bullet points for the resume: what you built, then why it matters

@@ -8,7 +8,7 @@ role: Developer
 duration: Nov 2026 to now
 status: In development
 tags: [Sign language recognition, 3D avatar, Four languages]
-tools: [Kotlin, Android, MediaPipe, TensorFlow Lite, YOLOv8, Python, three.js]
+tools: [Kotlin, Android, MediaPipe, TensorFlow Lite, YOLO26n, Python, three.js]
 cover: /images/work/senyas/cover.jpg
 coverAlt: The Senyas logo, an ear with a sound wave, beside the 3D avatar signing a word.
 coverCaption: "The Senyas logo, and the avatar signing “banyo” (bathroom)."
@@ -16,11 +16,17 @@ demo:
   src: /images/work/senyas/demo.mp4
   poster: /images/work/senyas/demo.jpg
   alt: "A screen recording of Senyas: the home screen, text to sign, the sign library with the avatar, and sign to text with the camera."
-  caption: The app on a phone.
+app:
+  src: /apps/senyas/index.html
+  bar: "#F4F6FB"
+  barText: dark
+  starts:
+    - { label: Try the app }
+  note: "The Android app rebuilt for the web, with its trained word model. Your camera picture stays on your device."
 resume:
-  - "Built an Android app that turns Filipino Sign Language into text through the phone camera, so Deaf and hearing people can talk without an interpreter."
-  - "Trained letter and word classifiers in Python on MediaPipe hand points and ported the features to Kotlin, so recognition runs offline and matches training exactly."
-  - "Made the sign-learning videos with a 3D avatar that copies real signers' movements, so adding a new word only needs a new clip."
+  - "Built an Android app that turns Filipino Sign Language into text, so people can talk without an interpreter."
+  - "Trained letter and word classifiers in Python and ported them to Kotlin, so recognition runs offline."
+  - "Made the learning videos with a 3D avatar that copies real signers, so a new word only needs a new clip."
 featured: true
 ---
 
@@ -45,7 +51,7 @@ Everything runs on the phone, with no internet needed. On every camera frame, Me
 - A **letter classifier** recognises fingerspelled letters and puts them together into words.
 - A **word classifier** recognises 25 everyday signs from how the hands move over time, such as _tulong_ (help), _kain_ (eat) and _banyo_ (bathroom).
 
-I trained both in Python on recorded signer videos and ported their maths to Kotlin, so the app and the training code compute exactly the same features. I also made brighter and darker copies of each clip, so recognition holds up in different lighting. A YOLOv8 model, run with TensorFlow Lite, is also part of the recognition pipeline.
+I trained both in Python on recorded signer videos and ported their maths to Kotlin, so the app and the training code compute exactly the same features. I also made brighter and darker copies of each clip, so recognition holds up in different lighting. A YOLO26n model, run with TensorFlow Lite, is also part of the recognition pipeline.
 
 <figure className="breakout">
   <div className="overflow-hidden rounded-md border border-rule bg-white">

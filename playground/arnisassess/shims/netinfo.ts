@@ -1,0 +1,1 @@
+export default { addEventListener(l: (s: object) => void) { const f = () => l({ isConnected: navigator.onLine, isInternetReachable: navigator.onLine }); f(); addEventListener("online", f); addEventListener("offline", f); return () => { removeEventListener("online", f); removeEventListener("offline", f); }; } };

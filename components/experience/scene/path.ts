@@ -95,7 +95,7 @@ export function sample(c: number, narrow: number) {
 // These are where your eyes are; the rest of you hangs below. On phones the home position is
 // raised (see Portrait), because your name is smaller there.
 export const PORTRAIT_HOME: Vec3 = [0, -0.62, 0]; // your head just under your name
-export const PORTRAIT_CONTACT: Vec3 = [0.9, 0.3, -106];
+export const PORTRAIT_CONTACT: Vec3 = [0.9, 1.4, -106];
 
 /** Seconds since the visitor entered. */
 export function sinceEnter() {

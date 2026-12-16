@@ -6,6 +6,7 @@ import Link from "next/link";
 
 import { useExperienceEnabled } from "@/components/experience/Experience";
 import { useActiveWork } from "@/components/experience/hooks";
+import { Button } from "@/components/ui/Button";
 import { cn } from "@/lib/utils";
 
 export type WorkItem = {
@@ -16,6 +17,8 @@ export type WorkItem = {
   tools: string[];
   cover: string;
   coverAlt: string;
+  /** The app can be used on its project page. */
+  live: boolean;
 };
 
 /**
@@ -87,6 +90,13 @@ export function WorksHud({ works }: { works: WorkItem[] }) {
       </ol>
       <p className="mt-3 text-ink">{current.tagline}</p>
       <p className="mt-1 text-meta text-graphite">{current.tools.join(", ")}</p>
+      {current.live && (
+        <Button asChild size="sm" className="mt-4">
+          <Link href={`/projects/${current.slug}#try`}>
+            Try the app<span className="sr-only">: {current.title}</span>
+          </Link>
+        </Button>
+      )}
     </div>
   );
 }

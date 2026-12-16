@@ -16,7 +16,7 @@ export const site = {
   timezoneLabel: "Philippine time, UTC+8",
   email: "rexthermacapanas20@gmail.com",
   // A photo of you, e.g. "/images/portrait.jpg". Leave null to show your initial instead.
-  portrait: "/images/me/portrait-original.png" as string | null,
+  portrait: "/images/me/portrait.webp" as string | null,
   // The head-and-shoulders photo at the top of the resume. Leave null to leave it out.
   headshot: "/images/me/resume-photo.jpg" as string | null,
   availability: {
@@ -25,7 +25,9 @@ export const site = {
     text: "Open to internships and freelance work from June 2027",
   },
   url: siteUrl,
-  resume: "/resume.pdf",
+  // The live address printed on the resume, so a copy made on your computer still has it.
+  publicUrl: "https://rexthermacapanas.vercel.app",
+  resume: { pdf: "/resume.pdf", word: "/resume.docx", fileName: "Rexther-Macapanas-Resume" },
   github: {
     username: "your-github-username",
     // The repo whose latest commit appears in the activity panel on the home page.
