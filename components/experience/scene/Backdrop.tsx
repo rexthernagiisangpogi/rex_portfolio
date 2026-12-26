@@ -4,15 +4,11 @@ import { useFrame } from "@react-three/fiber";
 import { useMemo, useRef } from "react";
 import * as THREE from "three";
 
+import { darkness } from "@/components/experience/scene/ground";
 import { seeded } from "@/components/experience/scene/random";
 import { smooth, xp } from "@/components/experience/state";
 
 const LIME = new THREE.Color("#d8f15a");
-
-/** How visible the dark stretch is: the walking T-Rex and the dig site (portal and work chapters). */
-export function darkness(c: number) {
-  return smooth(c, 2.8, 3.02) * (1 - smooth(c, 9.0, 9.5));
-}
 
 /** Lime spores drifting in the dark stretch, twinkling slightly. */
 export function Spores({ count }: { count: number }) {
@@ -129,7 +125,7 @@ export function DigGrid() {
 
   useFrame(() => {
     const c = xp.c;
-    const o = smooth(c, 3.8, 4.1) * (1 - smooth(c, 4.75, 5.0));
+    const o = smooth(c, 3.8, 4.0) * (1 - smooth(c, 4.84, 5.0));
     material.uniforms.uOpacity.value = o;
     if (mesh.current) mesh.current.visible = o > 0.001;
   });

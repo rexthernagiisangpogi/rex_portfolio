@@ -5,7 +5,7 @@ import { RexMark } from "@/components/ui/RexMark";
 
 export default function NotFound() {
   return (
-    <div data-band data-ground="lime" className="bg-paper">
+    <div data-band data-ground="jungle" className="bg-paper">
       <div className="frame flex min-h-dvh flex-col justify-center gap-10 pt-28 pb-32 sm:flex-row sm:items-center sm:justify-start">
         <RexMark className="h-40 w-auto self-start text-mark sm:h-56 sm:self-center" />
         <div>

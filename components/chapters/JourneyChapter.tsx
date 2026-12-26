@@ -7,7 +7,7 @@ import { journey } from "@/data/journey";
 /** The timeline as a trail of footprints walking down the page, to where you're headed. */
 export function JourneyChapter() {
   return (
-    <FlowChapter id="journey" labelledBy="journey-title">
+    <FlowChapter id="journey" labelledBy="journey-title" scenery="volcano">
       <Kinetic as="h2" mode="reveal" id="journey-title" className="section-title">
         My journey so far.
       </Kinetic>

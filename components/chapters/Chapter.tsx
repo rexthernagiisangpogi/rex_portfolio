@@ -13,12 +13,18 @@ export function PinnedChapter({
   id,
   length,
   label,
+  stops,
   className,
   children,
 }: {
   id: ChapterId;
   length: number;
   label: string;
+  /**
+   * Where there is something to read, as shares of the pinned scroll (0 to 1). A fast scroll
+   * pauses at each one, so nothing flies past unread (see components/layout/SmoothScroll.tsx).
+   */
+  stops?: number[];
   className?: string;
   children: ReactNode;
 }) {
@@ -29,6 +35,7 @@ export function PinnedChapter({
       data-ground={groundOf(id)}
       data-scene
       data-pinned
+      data-stops={stops?.join(" ")}
       aria-label={label}
       className="relative"
       style={{ height: `${length * 100}dvh` }}
@@ -55,12 +62,15 @@ export function FlowChapter({
   children,
   labelledBy,
   scene,
+  scenery,
 }: {
   id: ChapterId;
   className?: string;
   children: ReactNode;
   labelledBy: string;
   scene?: boolean;
+  /** A dinosaur landscape along the bottom of the section. */
+  scenery?: "herd" | "herd-night" | "grazers" | "volcano";
 }) {
   return (
     <section
@@ -69,7 +79,8 @@ export function FlowChapter({
       data-ground={groundOf(id)}
       data-scene={scene || undefined}
       aria-labelledby={labelledBy}
-      className="relative"
+      className={cn("relative", scenery && "scenery")}
+      style={scenery && { ["--scenery" as string]: `url(/images/scenery/${scenery}.webp)` }}
     >
       <div
         className={cn("mx-auto w-full max-w-page px-5 py-24 sm:px-10 md:py-36 lg:px-16", className)}

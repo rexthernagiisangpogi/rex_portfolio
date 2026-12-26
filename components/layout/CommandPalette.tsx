@@ -102,6 +102,9 @@ export function CommandPalette({ projects }: { projects: PaletteProject[] }) {
           <Item onSelect={() => run(() => router.push("/resume"))} icon={<FileText />}>
             Resume
           </Item>
+          <Item onSelect={() => run(() => router.push("/cv"))} icon={<FileText />}>
+            Curriculum Vitae (CV)
+          </Item>
         </Group>
 
         <Group heading="Projects">

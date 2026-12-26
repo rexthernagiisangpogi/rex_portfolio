@@ -3,7 +3,7 @@
 
 /*
  * Colours come from the Rex R logo: lime and black, with white for reading.
- * Every section sits on one of three grounds, set with data-ground="lime" | "black" | "white"
+ * Every section sits on one of three grounds, set with data-ground="jungle" | "black" | "white"
  * (white is the default). A ground sets the variables below, so the same utilities
  * (text-ink, bg-paper, border-rule …) work on all three.
  *   paper         the ground itself
@@ -42,17 +42,17 @@
   --mark: #111111;
 }
 
-[data-ground="lime"] {
-  --paper: #d8f15a;
-  --paper-raised: #ffffff;
-  --ink: #111111;
-  --graphite: #4b5226;
-  --rule: rgb(17 17 17 / 0.2);
-  --accent: #111111;
-  --accent-ink: #d8f15a;
+[data-ground="jungle"] {
+  --paper: #3a4e1d;
+  --paper-raised: #26340f;
+  --ink: #ffffff;
+  --graphite: #dde5c6;
+  --rule: rgb(255 255 255 / 0.22);
+  --accent: #d8f15a;
+  --accent-ink: #111111;
   --accent-hover: #ffffff;
   --accent-hover-ink: #111111;
-  --mark: #111111;
+  --mark: #d8f15a;
 }
 
 [data-ground="black"] {
@@ -309,6 +309,43 @@ html[data-xp="on"] [data-chapter][data-scene] {
   background: transparent;
 }
 
+/* The opening, and (without the 3D scene) the jungle chapters, carry the landscape themselves. */
+.gate-scenery,
+html:not([data-xp="on"]) [data-chapter][data-scene][data-ground="jungle"] {
+  background:
+    url("/images/scenery/day-near.webp") 50% 100% / cover no-repeat,
+    url("/images/scenery/day-mid.webp") 50% 100% / cover no-repeat,
+    url("/images/scenery/day-far.webp") 50% 100% / cover no-repeat,
+    var(--paper);
+}
+
+/* Jumping to a pinned chapter fills the screen with it; the projects open on the first one. */
+[data-pinned] {
+  scroll-margin-top: 0;
+}
+html[data-xp="on"] #work {
+  scroll-margin-top: -24dvh;
+}
+
+/* With reduced motion nothing plays out while a chapter is pinned, so it needs no extra length. */
+@media (prefers-reduced-motion: reduce) {
+  [data-pinned] {
+    height: 100dvh !important;
+  }
+}
+
+/* A strip of the landscape along the bottom of a section, with room made for it. */
+.scenery {
+  --strip: clamp(8.5rem, 15.625vw, 18.75rem);
+  padding-bottom: calc(var(--strip) * 0.72);
+  background: var(--scenery) 50% 100% / auto var(--strip) no-repeat var(--paper);
+}
+@media (min-width: 120rem) {
+  .scenery {
+    background-size: 100% auto;
+  }
+}
+
 /* A row of teeth along the top edge, in the element's own ground colour. */
 .bite {
   position: relative;
@@ -366,11 +403,6 @@ html[data-entered="1"] [data-gate] {
     opacity: 0.3;
   }
 }
-@keyframes marquee {
-  to {
-    transform: translateX(-50%);
-  }
-}
 @keyframes appear {
   from {
     opacity: 0;
@@ -381,9 +413,6 @@ html[data-entered="1"] [data-gate] {
 }
 .blink {
   animation: blink 1.4s steps(2, jump-none) infinite;
-}
-.marquee {
-  animation: marquee 32s linear infinite;
 }
 .appear-after {
   animation: appear 0.6s ease-out both;
@@ -420,6 +449,11 @@ html[data-entered="1"] [data-gate] {
   body {
     background: #ffffff;
     font-size: 13.5px;
+  }
+  /* The CV runs to several pages anyway, so it can use a more comfortable size. */
+  html:has([data-doc="cv"]),
+  html:has([data-doc="cv"]) body {
+    font-size: 14.5px;
   }
   nextjs-portal {
     display: none !important;

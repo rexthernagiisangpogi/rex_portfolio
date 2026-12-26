@@ -48,12 +48,13 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#d8f15a",
+  themeColor: "#3a4e1d",
   colorScheme: "light",
 };
 
-// Runs before first paint: visitors who already entered this session skip the gate.
-const enteredScript = `try{if(sessionStorage.getItem("rx-entered")==="1")document.documentElement.dataset.entered="1"}catch(e){}`;
+// Runs before first paint: opening or refreshing the site plays the intro; coming back with the
+// Back button, or from another page of this site, skips it for visitors who have seen it.
+const enteredScript = `try{var n=performance.getEntriesByType("navigation")[0],t=n&&n.type;if((t==="back_forward"||(t==="navigate"&&document.referrer.indexOf(location.origin+"/")===0))&&sessionStorage.getItem("rx-entered")==="1")document.documentElement.dataset.entered="1"}catch(e){}`;
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   const paletteProjects = getProjects().map((p) => ({

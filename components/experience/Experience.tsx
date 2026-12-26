@@ -6,6 +6,7 @@ import { useEffect } from "react";
 import { Gate } from "@/components/experience/Gate";
 import { useReducedMotion, useWebGL } from "@/components/experience/hooks";
 import type { ScreenProject } from "@/components/experience/scene/Screens";
+import { Scenery } from "@/components/experience/Scenery";
 import { ScrollDriver } from "@/components/experience/ScrollDriver";
 
 const Scene = dynamic(() => import("@/components/experience/scene/Scene"), { ssr: false });
@@ -40,6 +41,7 @@ export function Experience({ projects }: { projects: ScreenProject[] }) {
       <ScrollDriver />
       {enabled && (
         <div className="fixed inset-0 z-0 h-dvh w-screen" aria-hidden>
+          <Scenery />
           <Scene projects={projects} />
         </div>
       )}

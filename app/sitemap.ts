@@ -15,6 +15,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   return [
     { url: absoluteUrl("/"), ...(projects.length > 0 && { lastModified: newest }) },
     { url: absoluteUrl("/resume") },
+    { url: absoluteUrl("/cv") },
     ...projects,
   ];
 }

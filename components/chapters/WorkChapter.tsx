@@ -1,6 +1,7 @@
 import { PinnedChapter } from "@/components/chapters/Chapter";
+import { WorkRunner } from "@/components/chapters/WorkRunner";
 import { WorksHud } from "@/components/chapters/WorksHud";
-import { Footprint } from "@/components/ui/RexMark";
+import { workStops } from "@/components/experience/state";
 import { getProjects } from "@/lib/content";
 
 /**
@@ -19,30 +20,17 @@ export function WorkChapter() {
     coverAlt: p.coverAlt,
     live: Boolean(p.app),
   }));
-  const ticker = Array.from({ length: 8 }, () => "Selected works");
 
   return (
     <PinnedChapter
       id="work"
-      length={Math.max(2.4, projects.length * 0.9)}
-      label="Selected works"
-      className="justify-end pb-36 sm:pb-40"
+      length={Math.max(3, 1 + projects.length * 1.3)}
+      stops={workStops(projects.length)}
+      label="My projects"
+      className="justify-end pb-[11.5rem] sm:pb-[13.25rem]"
     >
       <WorksHud works={works} />
-      {/* A lime tape along the bottom, like the rope around a dig site. */}
-      <div
-        aria-hidden
-        className="absolute inset-x-0 bottom-[5.25rem] -rotate-1 overflow-hidden bg-lime py-2 text-black sm:bottom-24"
-      >
-        <div className="marquee flex w-max items-center gap-8 font-display text-sm font-black tracking-[0.04em] uppercase">
-          {[...ticker, ...ticker].map((t, i) => (
-            <span key={i} className="flex items-center gap-8">
-              {t}
-              <Footprint className="size-[1.125rem] rotate-90" />
-            </span>
-          ))}
-        </div>
-      </div>
+      <WorkRunner />
     </PinnedChapter>
   );
 }

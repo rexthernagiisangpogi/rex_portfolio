@@ -17,7 +17,8 @@ export function ProofChapter() {
   return (
     <PinnedChapter
       id="proof"
-      length={1.8}
+      length={3.4}
+      stops={[0.5]}
       label="Proof"
       className="items-end justify-center text-right"
     >

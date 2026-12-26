@@ -32,7 +32,7 @@ export function WorksHud({ works }: { works: WorkItem[] }) {
   if (!enabled) {
     return (
       <div className="pointer-events-auto">
-        <h2 className="section-title">Selected works</h2>
+        <h2 className="section-title">Projects</h2>
         <ul className="mt-8 grid gap-5 sm:grid-cols-3">
           {works.map((w) => (
             <li key={w.slug}>

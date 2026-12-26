@@ -1,3 +1,5 @@
+import type { Metadata } from "next";
+
 import { AboutChapter } from "@/components/chapters/AboutChapter";
 import { CertificatesChapter } from "@/components/chapters/CertificatesChapter";
 import { ContactChapter } from "@/components/chapters/ContactChapter";
@@ -11,6 +13,9 @@ import { SkillsChapter } from "@/components/chapters/SkillsChapter";
 import { WorkChapter } from "@/components/chapters/WorkChapter";
 import { Experience } from "@/components/experience/Experience";
 import { getProjects } from "@/lib/content";
+
+// Tells Google this is the page's one address, so ?query or #section links don't count as copies.
+export const metadata: Metadata = { alternates: { canonical: "/" } };
 
 // GitHub activity refreshes hourly.
 export const revalidate = 3600;

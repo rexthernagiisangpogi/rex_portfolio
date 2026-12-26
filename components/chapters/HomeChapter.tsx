@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/Button";
 import { site } from "@/data/site";
 
 /**
- * Chapter 0: your name, huge, black on lime, with your logo standing in for the R. It sits over
+ * Chapter 0: your name, huge, over the jungle, with your logo standing in for the R. It sits over
  * your photo; as you scroll on, the logo eats the other letters and runs off the screen.
  */
 export function HomeChapter() {
@@ -25,7 +25,7 @@ export function HomeChapter() {
 
       <div className="relative flex flex-col items-center gap-5 sm:flex-row sm:items-end sm:justify-between">
         <div
-          className="appear-after max-w-sm rounded-md bg-lime/85 px-3 py-2 text-center backdrop-blur-[2px] sm:bg-transparent sm:p-0 sm:text-left sm:backdrop-blur-none"
+          className="appear-after max-w-sm rounded-md bg-paper/85 px-3 py-2 text-center backdrop-blur-[2px] sm:bg-transparent sm:p-0 sm:text-left sm:backdrop-blur-none"
           style={{ ["--delay" as string]: "1.2s" }}
         >
           <p className="text-lede font-bold">{site.role}</p>
@@ -33,17 +33,23 @@ export function HomeChapter() {
             Based in {site.location}. {site.availability.text}.
           </p>
         </div>
-        <div className="pointer-events-auto flex gap-3">
+        {/* Three buttons only fit a phone with less padding, and without the Resume icon. */}
+        <div className="pointer-events-auto flex gap-3 max-sm:flex-wrap max-sm:justify-center max-sm:gap-2 [&>a]:max-sm:px-4">
           <Button asChild>
             <a href="#work">
               See my work
               <ArrowDown aria-hidden />
             </a>
           </Button>
-          <Button asChild variant="outline" className="max-sm:bg-lime">
+          <Button asChild variant="outline" className="max-sm:bg-paper">
             <Link href="/resume">
-              <FileText aria-hidden />
+              <FileText aria-hidden className="max-sm:hidden" />
               Resume
+            </Link>
+          </Button>
+          <Button asChild variant="outline" className="max-sm:bg-paper">
+            <Link href="/cv" aria-label="Curriculum Vitae">
+              CV
             </Link>
           </Button>
         </div>

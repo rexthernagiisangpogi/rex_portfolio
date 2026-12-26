@@ -2,7 +2,7 @@
 
 import { useEffect } from "react";
 
-import { clamp01, publishIndex, publishWork, xp } from "@/components/experience/state";
+import { publishIndex, publishWork, clamp01, workTurn, xp } from "@/components/experience/state";
 import { chapterIndex } from "@/lib/navigation";
 
 const WORK = chapterIndex("work");
@@ -40,8 +40,8 @@ export function ScrollDriver() {
       xp.c = c;
       xp.pins = pins;
       publishIndex(Math.min(sections.length - 1, Math.floor(c + 0.12)));
-      const workPin = pins[WORK] ?? 0;
-      publishWork(Math.round(workPin * (xp.workCount - 1)));
+      xp.workTurn = workTurn(pins[WORK] ?? 0, xp.workCount);
+      publishWork(Math.round(xp.workTurn));
     };
 
     const onPointer = (e: PointerEvent) => {

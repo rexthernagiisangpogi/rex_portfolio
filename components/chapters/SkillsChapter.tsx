@@ -5,7 +5,7 @@ import { getSkillUsage } from "@/lib/content";
 
 export function SkillsChapter() {
   return (
-    <FlowChapter id="skills" labelledBy="skills-title" className="pt-6 md:pt-10">
+    <FlowChapter id="skills" labelledBy="skills-title" scenery="grazers" className="pt-6 md:pt-10">
       <Kinetic as="h2" mode="reveal" id="skills-title" className="section-title">
         Skills and tools.
       </Kinetic>

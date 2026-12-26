@@ -16,7 +16,7 @@ export function AboutChapter() {
   ];
 
   return (
-    <FlowChapter id="about" labelledBy="about-title">
+    <FlowChapter id="about" labelledBy="about-title" scenery="herd">
       <Kinetic as="h2" mode="reveal" id="about-title" className="max-w-[14ch] section-title">
         Built for real people.
       </Kinetic>

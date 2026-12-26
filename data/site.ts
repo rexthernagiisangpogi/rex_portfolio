@@ -5,8 +5,8 @@ export const site = {
   name: "Rexther",
   fullName: "Rexther Macapanas",
   role: "Mobile and AI developer",
-  // The big line on the home page. Keep it to one sentence.
-  statement: "I build mobile apps that can see, listen and help people.",
+  // The line on the share card. Keep it to one sentence.
+  statement: "I build apps from start to finish to help people.",
   // One line under your name in the footer.
   tagline: "Mobile and AI developer building apps for real problems in the Philippines.",
   description:
@@ -28,6 +28,7 @@ export const site = {
   // The live address printed on the resume, so a copy made on your computer still has it.
   publicUrl: "https://rexthermacapanas.vercel.app",
   resume: { pdf: "/resume.pdf", word: "/resume.docx", fileName: "Rexther-Macapanas-Resume" },
+  cv: { pdf: "/cv.pdf", word: "/cv.docx", fileName: "Rexther-Macapanas-CV" },
   github: {
     username: "your-github-username",
     // The repo whose latest commit appears in the activity panel on the home page.

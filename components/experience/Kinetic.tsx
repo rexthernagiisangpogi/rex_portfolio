@@ -68,17 +68,18 @@ export function Kinetic({ as: Tag = "div", mode, className, id, hidden, children
           {
             yPercent: 115,
             opacity: 0,
-            duration: 0.22,
+            duration: 0.14,
             ease: "power3.out",
-            stagger: 0.018,
+            // Shared out over the words, so a long paragraph is all there as soon as a short one.
+            stagger: { amount: 0.12 },
           },
           0,
         );
         // Out: the words slide up behind their masks, in reading order.
         tl.to(
           self.words,
-          { yPercent: -115, duration: 0.18, ease: "power2.in", stagger: 0.012 },
-          0.78,
+          { yPercent: -115, duration: 0.1, ease: "power2.in", stagger: { amount: 0.06 } },
+          0.84,
         );
       } else {
         tl.from(

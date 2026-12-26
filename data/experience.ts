@@ -45,3 +45,21 @@ export const education: { school: string; degree: string; start: string; end: st
     end: "Present",
   },
 ];
+
+// The CV (/cv and /cv.docx) uses everything above, plus the longer text below.
+
+// The profile at the top of the CV. One paragraph per entry.
+export const cvProfile = [
+  "Full stack developer and Computer Science student at Biliran Province State University. I build mobile apps from start to finish: the screens, the backend, and the machine learning models behind them.",
+  "My apps start from problems in my community. Senyas translates Filipino Sign Language for Deaf signers, ArnisAssess helps PE teachers grade Arnis technique from a photo, and TODA-GO connects tricycle passengers with drivers on a live map. I train models in Python and run them on the phone, so recognition works without internet, and I protect data with server-checked roles and database rules.",
+];
+
+export const cvObjective =
+  "To join a team as an intern or junior developer, building mobile and AI features that people rely on every day. Available from June 2027.";
+
+// Personal details some employers in the Philippines expect on a CV, e.g.
+// { term: "Date of birth", detail: "…" }, "Nationality", "Languages". The CV hides this
+// section while it's empty.
+export const cvPersonal: { term: string; detail: string }[] = [];
+
+export const cvReferences = "Available on request.";

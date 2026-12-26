@@ -297,7 +297,7 @@ export function HeroName({ rest, className }: { rest: string; className?: string
         ref={svg}
         viewBox={`0 0 ${MARK.width} ${MARK.height}`}
         fill="currentColor"
-        className="relative z-1 mr-[0.04em] inline-block h-[1.12em] w-auto overflow-visible align-baseline will-change-transform"
+        className="relative z-1 mr-[0.04em] inline-block h-[1.12em] w-auto overflow-visible align-baseline text-mark will-change-transform"
         style={{ transformOrigin: `${FEET * 100}% 100%` }}
       >
         <g

@@ -9,7 +9,7 @@ import { formatDate } from "@/lib/utils";
 /** On black, each certificate sits on white like a specimen card in a museum case. */
 export function CertificatesChapter() {
   return (
-    <FlowChapter id="certificates" labelledBy="certificates-title">
+    <FlowChapter id="certificates" labelledBy="certificates-title" scenery="herd-night">
       <Kinetic as="h2" mode="reveal" id="certificates-title" className="max-w-[16ch] section-title">
         Certified and still learning.
       </Kinetic>

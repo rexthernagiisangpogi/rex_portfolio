@@ -32,7 +32,11 @@ type Under = { top: Ground; bottom: Ground; scrolling: boolean };
  */
 function useGroundsUnderChrome() {
   const pathname = usePathname();
-  const [grounds, setGrounds] = useState<Under>({ top: "lime", bottom: "lime", scrolling: false });
+  const [grounds, setGrounds] = useState<Under>({
+    top: "jungle",
+    bottom: "jungle",
+    scrolling: false,
+  });
 
   useEffect(() => {
     let frame = 0;

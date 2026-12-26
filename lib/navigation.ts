@@ -1,5 +1,5 @@
 /** The three colours a section can sit on, from the logo: see styles/globals.css. */
-export type Ground = "lime" | "black" | "white";
+export type Ground = "jungle" | "black" | "white";
 
 /**
  * The home page is a sequence of chapters. Their order here is their order on the page, and
@@ -8,9 +8,9 @@ export type Ground = "lime" | "black" | "white";
  * 3D scene follow it.
  */
 export const chapters = [
-  { id: "home", label: "Home", ground: "lime" },
-  { id: "intro", label: "Intro", ground: "lime" },
-  { id: "proof", label: "Proof", ground: "lime" },
+  { id: "home", label: "Home", ground: "jungle" },
+  { id: "intro", label: "Intro", ground: "jungle" },
+  { id: "proof", label: "Proof", ground: "jungle" },
   { id: "portal", label: "Projects", ground: "black" },
   { id: "work", label: "Work", ground: "black" },
   { id: "about", label: "About", ground: "white" },
@@ -18,7 +18,7 @@ export const chapters = [
   { id: "skills", label: "Skills", ground: "white" },
   { id: "certificates", label: "Certificates", ground: "black" },
   { id: "journey", label: "Journey", ground: "white" },
-  { id: "contact", label: "Contact", ground: "lime" },
+  { id: "contact", label: "Contact", ground: "jungle" },
 ] as const satisfies readonly { id: string; label: string; ground: Ground }[];
 
 export type ChapterId = (typeof chapters)[number]["id"];

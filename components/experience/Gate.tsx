@@ -2,6 +2,7 @@
 
 import gsap from "gsap";
 import { useLenis } from "lenis/react";
+import { Volume2, VolumeX } from "lucide-react";
 import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
 
 import { useSceneReady } from "@/components/experience/hooks";
@@ -16,6 +17,7 @@ import {
   MARK_NAPE,
 } from "@/components/ui/RexMark";
 import { site } from "@/data/site";
+import { createIntroSound, type IntroSound } from "@/lib/intro-sound";
 import { cn } from "@/lib/utils";
 
 const SEEN_KEY = "rx-entered";
@@ -152,7 +154,7 @@ function Stage({
   return (
     <div
       data-stage={live || undefined}
-      className="absolute inset-0 flex items-center justify-center gap-[clamp(0.75rem,2vw,2rem)] bg-lime px-5 text-black"
+      className="gate-scenery absolute inset-0 flex items-center justify-center gap-[clamp(0.75rem,2vw,2rem)] px-5 text-lime"
     >
       <svg
         data-logo={live || undefined}
@@ -194,10 +196,10 @@ function Stage({
         data-words={live || undefined}
         aria-hidden
         className={cn(
-          "relative font-display text-[clamp(1.3rem,0.6rem+3.4vw,3.6rem)] leading-[1.02] font-black tracking-[-0.01em] uppercase",
+          live && "appear-after",
+          "relative font-display text-[clamp(1.3rem,0.6rem+3.4vw,3.6rem)] leading-[1.02] font-black tracking-[-0.01em] text-white uppercase",
           !live && "invisible",
         )}
-        style={live ? { opacity: 0 } : undefined}
       >
         {LINES.map((words, l) => (
           <span key={l} className="block whitespace-nowrap">
@@ -221,11 +223,12 @@ function Stage({
 }
 
 /**
- * The intro, once per browser session: "Welcome to my portfolio" appears, your logo walks in
+ * The intro, each time someone arrives or refreshes: "Welcome to my portfolio" appears, then your logo walks in
  * from the left, opens its mouth and eats the words, closes, steps to the middle and waves,
  * then roars, and the screen shatters onto the home page. If the 3D scene is still loading after the roar, the screen
  * holds until it's ready (or 8 seconds have passed). Scrolling is locked meanwhile; "Skip
- * intro" goes straight in. Never shown with reduced motion (the parent passes enabled=false).
+ * intro" goes straight in. Where the browser keeps pages silent until a first click, tap or key,
+ * the sound joins in at that moment. Never shown with reduced motion (the parent passes enabled=false).
  */
 export function Gate({ enabled, waitForScene }: { enabled: boolean; waitForScene: boolean }) {
   const lenis = useLenis();
@@ -238,10 +241,18 @@ export function Gate({ enabled, waitForScene }: { enabled: boolean; waitForScene
   const [roared, setRoared] = useState(false);
   const [glass, setGlass] = useState<Glass | null>(null);
   const root = useRef<HTMLDivElement>(null);
-  const skipButton = useRef<HTMLButtonElement>(null);
   const timeline = useRef<gsap.core.Timeline | null>(null);
   const shift = useRef(0);
+  /** The browser is holding the sound back until the first click, tap or key. */
+  const [held, setHeld] = useState(false);
+  /** Whether it was held when the sound icon was pressed. */
+  const pressedWhileHeld = useRef(false);
+  const sound = useRef<IntroSound | null>(null);
+  const [stage, setStage] = useState<"waiting" | "playing">("waiting");
+  const [muted, setMuted] = useState(false);
   const loaded = !waitForScene || ready || timedOut;
+  // The icon never claims a sound nobody hears.
+  const audible = !muted && !held;
 
   // With no intro to show, the visitor is in straight away.
   useEffect(() => {
@@ -253,7 +264,7 @@ export function Gate({ enabled, waitForScene }: { enabled: boolean; waitForScene
     if (!open) return;
     lenis?.stop();
     document.documentElement.style.overflow = "hidden";
-    skipButton.current?.focus({ preventScroll: true });
+    root.current?.focus({ preventScroll: true });
     return () => {
       lenis?.start();
       document.documentElement.style.overflow = "";
@@ -266,9 +277,70 @@ export function Gate({ enabled, waitForScene }: { enabled: boolean; waitForScene
     return () => clearTimeout(id);
   }, []);
 
+  // Load the sounds while the greeting stands.
+  useEffect(() => {
+    if (!open) return;
+    const s = createIntroSound();
+    sound.current = s;
+    return () => {
+      s.close(); // does nothing if the ending already let the last sound ring out
+      sound.current = null;
+    };
+  }, [open]);
+
+  // Until then the greeting stands in the middle of the screen, where the logo isn't yet.
+  useLayoutEffect(() => {
+    const words = root.current?.querySelector<HTMLElement>("[data-words]");
+    if (!open || stage === "playing" || !words) return;
+    const centreWords = () => {
+      words.style.translate = "0px";
+      const r = words.getBoundingClientRect();
+      words.style.translate = `${window.innerWidth / 2 - (r.left + r.width / 2)}px`;
+    };
+    centreWords();
+    void document.fonts.ready.then(centreWords);
+    window.addEventListener("resize", centreWords);
+    return () => window.removeEventListener("resize", centreWords);
+  }, [open, stage]);
+
+  // The greeting stands for a moment, then the performance starts by itself.
+  useEffect(() => {
+    if (!open || stage !== "waiting") return;
+    let cancelled = false;
+    const greeting = new Promise((done) => setTimeout(done, 1100));
+    void Promise.all([greeting, sound.current?.load()]).then(() => {
+      if (cancelled) return;
+      setHeld(sound.current?.isHeld() ?? false);
+      setStage("playing");
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [open, stage]);
+
+  // If the browser is holding the sound back, the first click, tap or key lets it through.
+  useEffect(() => {
+    if (!open) return;
+    const release = () =>
+      void sound.current?.release().then(() => setHeld(sound.current?.isHeld() ?? false));
+    const events = ["pointerup", "click", "keydown", "touchend"] as const;
+    events.forEach((e) => window.addEventListener(e, release));
+    return () => events.forEach((e) => window.removeEventListener(e, release));
+  }, [open]);
+
+  const toggleSound = () => {
+    // A click on the icon while the browser holds the sound back asks for sound, not silence.
+    if (pressedWhileHeld.current && !muted) {
+      pressedWhileHeld.current = false;
+      return;
+    }
+    sound.current?.setMuted(!muted);
+    setMuted(!muted);
+  };
+
   // The performance: walk in, eat the words, wave, roar.
   useLayoutEffect(() => {
-    if (!open) return;
+    if (!open || stage !== "playing") return;
     const el = root.current;
     if (!el) return;
     const q = gsap.utils.selector(el);
@@ -303,16 +375,17 @@ export function Gate({ enabled, waitForScene }: { enabled: boolean; waitForScene
       const span = Math.max(1, Math.max(...lefts) - minLeft);
       const order = (i: number) => ((lefts[i] - minLeft) / span) * 0.75;
 
-      const tl = gsap.timeline({ delay: 0.25, onComplete: () => setRoared(true) });
+      const play: IntroSound["play"] = (...args) => sound.current?.play(...args);
+      const tl = gsap.timeline({ onComplete: () => setRoared(true) });
       timeline.current = tl;
-      tl.fromTo(
-        words,
-        { opacity: 0, y: 24 },
-        { opacity: 1, y: 0, duration: 0.7, ease: "power3.out" },
-      )
-        // Walk in from the left with heavy steps.
-        .to(logo, { x: 0, duration: 1.1, ease: "power2.out" }, "+=0.2")
-        .to(logo, { y: -9, duration: 0.14, yoyo: true, repeat: 5, ease: "sine.inOut" }, "<")
+      // Walk in from the left with heavy steps, while the words make room.
+      tl.addLabel("walk", 0.1)
+        .to(words, { translate: "0px", duration: 0.9, ease: "power2.inOut" }, "walk")
+        .to(logo, { x: 0, duration: 1.1, ease: "power2.out" }, "walk")
+        .call(() => play("step", { volume: 0.7 }), undefined, "walk+=0.26")
+        .call(() => play("step", { volume: 0.85, rate: 0.94 }), undefined, "walk+=0.54")
+        .call(() => play("step"), undefined, "walk+=0.82")
+        .to(logo, { y: -9, duration: 0.14, yoyo: true, repeat: 5, ease: "sine.inOut" }, "walk")
         // Open wide.
         .to(head, { ...OPEN, svgOrigin: HINGE, duration: 0.35, ease: "back.out(1.6)" }, "+=0.15")
         // The words fly into the mouth, letter by letter.
@@ -330,9 +403,17 @@ export function Gate({ enabled, waitForScene }: { enabled: boolean; waitForScene
           },
           "eat",
         )
-        .to(chars, { opacity: 0, duration: 0.1, stagger: (i: number) => order(i) }, "eat+=0.42")
-        // Chomp.
-        .to(head, { y: 0, rotation: 0, svgOrigin: HINGE, duration: 0.12, ease: "power4.in" })
+        .to(chars, { opacity: 0, duration: 0.1, stagger: (i: number) => order(i) }, "eat+=0.42");
+      // A crunch per mouthful.
+      for (let i = 0; i < 6; i++)
+        tl.call(
+          () => play("bite", { volume: 0.75, rate: gsap.utils.random(0.8, 1.2) }),
+          undefined,
+          `eat+=${0.44 + i * 0.15}`,
+        );
+      // Chomp.
+      tl.to(head, { y: 0, rotation: 0, svgOrigin: HINGE, duration: 0.12, ease: "power4.in" })
+        .call(() => play("snap"), undefined, "<0.07")
         .to(logo, { y: 7, duration: 0.07, yoyo: true, repeat: 1, ease: "power2.out" })
         // The words are gone, so step to the middle of the screen, then pause and wave.
         .to(
@@ -349,6 +430,8 @@ export function Gate({ enabled, waitForScene }: { enabled: boolean; waitForScene
           "+=0.25",
         )
         .to(logo, { y: -7, duration: 0.12, yoyo: true, repeat: 3, ease: "sine.inOut" }, "<")
+        .call(() => play("step", { volume: 0.8 }), undefined, "<0.22")
+        .call(() => play("step", { volume: 0.9, rate: 0.94 }), undefined, "<0.24")
         .to(
           arm,
           {
@@ -363,6 +446,7 @@ export function Gate({ enabled, waitForScene }: { enabled: boolean; waitForScene
         )
         // Roar.
         .addLabel("roar", "+=0.35")
+        .call(() => play("roar"), undefined, "roar+=0.04")
         .to(head, { ...ROAR, svgOrigin: HINGE, duration: 0.2, ease: "back.out(2)" }, "roar")
         .to(
           logo,
@@ -370,7 +454,7 @@ export function Gate({ enabled, waitForScene }: { enabled: boolean; waitForScene
             xPercent: "random(-3, 3)",
             yPercent: "random(-2, 2)",
             duration: 0.05,
-            repeat: 19,
+            repeat: 37,
             yoyo: true,
             repeatRefresh: true,
             ease: "none",
@@ -379,14 +463,17 @@ export function Gate({ enabled, waitForScene }: { enabled: boolean; waitForScene
         )
         .fromTo(
           rings,
-          { scale: 0.5, opacity: 1 },
+          // Each wave stays hidden until its own turn in the roar: without immediateRender
+          // false, GSAP would draw them all as soon as the intro loads.
+          { scale: 0.5, opacity: 1, immediateRender: false },
           {
             scale: 7,
             opacity: 0,
             svgOrigin: `${ROAR_FROM.x} ${ROAR_FROM.y}`,
             duration: 0.9,
             ease: "power2.out",
-            stagger: 0.18,
+            immediateRender: false,
+            stagger: 0.32,
           },
           "roar+=0.12",
         )
@@ -394,7 +481,7 @@ export function Gate({ enabled, waitForScene }: { enabled: boolean; waitForScene
     }, el);
 
     return () => ctx.revert();
-  }, [open]);
+  }, [open, stage]);
 
   // After the roar (and once the scene is ready), the screen breaks.
   useEffect(() => {
@@ -408,6 +495,8 @@ export function Gate({ enabled, waitForScene }: { enabled: boolean; waitForScene
       r.top + (ROAR_FROM.y / MARK.height) * r.height,
     ];
     markEntered();
+    sound.current?.play("shatter", { volume: 0.9 });
+    sound.current?.close(2400);
     setGlass(breakGlass(el.clientWidth, el.clientHeight, impact, shift.current));
   }, [open, roared, loaded, glass]);
 
@@ -456,6 +545,7 @@ export function Gate({ enabled, waitForScene }: { enabled: boolean; waitForScene
 
   const skipIntro = () => {
     timeline.current?.kill();
+    sound.current?.close();
     markEntered();
     try {
       sessionStorage.setItem(SEEN_KEY, "1");
@@ -473,7 +563,8 @@ export function Gate({ enabled, waitForScene }: { enabled: boolean; waitForScene
       aria-modal="true"
       aria-labelledby="gate-title"
       data-gate
-      data-ground="lime"
+      tabIndex={-1}
+      data-ground="jungle"
       className="fixed inset-0 z-[60] overflow-hidden"
     >
       <p id="gate-title" className="sr-only">
@@ -516,18 +607,34 @@ export function Gate({ enabled, waitForScene }: { enabled: boolean; waitForScene
 
       {roared && !loaded && (
         <p
-          className="blink absolute inset-x-0 bottom-[16dvh] text-center text-meta font-semibold text-black"
+          className="blink absolute inset-x-0 bottom-[16dvh] text-center text-meta font-semibold text-white"
           aria-live="polite"
         >
           Loading
         </p>
       )}
+      <button
+        type="button"
+        role="switch"
+        aria-checked={audible}
+        aria-label="Sound"
+        title={audible ? "Turn sound off" : "Turn sound on"}
+        onPointerDown={() => (pressedWhileHeld.current = sound.current?.isHeld() ?? false)}
+        onKeyDown={() => (pressedWhileHeld.current = sound.current?.isHeld() ?? false)}
+        onClick={toggleSound}
+        className="absolute top-4 right-4 z-20 grid size-12 place-items-center rounded-full bg-black text-lime transition-colors hover:bg-white hover:text-black sm:top-6 sm:right-6"
+      >
+        {audible ? (
+          <Volume2 className="relative size-6" aria-hidden />
+        ) : (
+          <VolumeX className="relative size-6" aria-hidden />
+        )}
+      </button>
       {!glass && (
         <button
-          ref={skipButton}
           type="button"
           onClick={skipIntro}
-          className="absolute right-4 bottom-4 h-10 rounded-full px-4 text-meta font-semibold text-black/70 transition-colors hover:bg-black hover:text-lime sm:right-6 sm:bottom-6"
+          className="absolute right-4 bottom-4 h-10 rounded-full px-4 text-meta font-semibold text-white transition-colors hover:bg-lime hover:text-black sm:right-6 sm:bottom-6"
         >
           Skip intro
         </button>

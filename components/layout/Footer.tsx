@@ -71,6 +71,11 @@ export function Footer() {
                   Resume
                 </Link>
               </li>
+              <li>
+                <Link href="/cv" className="hover:text-lime">
+                  Curriculum Vitae
+                </Link>
+              </li>
             </ul>
           </nav>
         </div>

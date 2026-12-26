@@ -7,7 +7,6 @@ import { useEffect, useMemo, useRef } from "react";
 import * as THREE from "three";
 
 import { smooth, xp } from "@/components/experience/state";
-import { chapterIndex } from "@/lib/navigation";
 
 /** `demo` is a phone screen recording, shown on a phone in front of the cover. */
 export type ScreenProject = { slug: string; title: string; image: string; demo?: string };
@@ -17,7 +16,6 @@ const WIDTH = 5.2;
 const HEIGHT = WIDTH / 1.6;
 const SPACING = 0.86; // radians between screens
 const CENTER = new THREE.Vector3(0, 0, -80); // the camera's spot in the Work chapter
-const WORK = chapterIndex("work");
 
 // The phone: a portrait recording on the right-hand side of the screen.
 const PHONE_HEIGHT = HEIGHT * 0.94;
@@ -133,8 +131,8 @@ function Screen({
 
   useFrame(() => {
     const c = xp.c;
-    const visible = smooth(c, 3.85, 4.15) * (1 - smooth(c, 4.7, 4.95));
-    const scroll = (xp.pins[WORK] ?? 0) * (xp.workCount - 1);
+    const visible = smooth(c, 3.8, 4.02) * (1 - smooth(c, 4.82, 4.97));
+    const scroll = xp.workTurn;
     const offset = index - scroll;
     const g = group.current;
     if (!g) return;

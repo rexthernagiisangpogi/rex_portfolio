@@ -56,8 +56,11 @@ const FOLLOW_TO = 3.85;
 const KEYS: Key[] = [
   { c: 0.0, pos: [0, 0, 6.2], look: [0, 0, 0] },
   { c: 0.8, pos: [0.35, 0.15, 5.3], look: [0, 0.05, 0] },
-  { c: 1.45, pos: [-2.4, 0.1, 6.4], look: [-2.4, 0, 0] }, // intro: you on the right
-  { c: 2.4, pos: [2.2, 1.1, 9.8], look: [2.2, 0.2, 0] }, // proof: pulled back, you on the left
+  // The camera holds still while there is something to read.
+  { c: 1.15, pos: [-2.4, 0.1, 6.3], look: [-2.4, 0, 0] }, // intro: you on the right
+  { c: 1.6, pos: [-2.4, 0.1, 6.6], look: [-2.4, 0, 0] },
+  { c: 2.15, pos: [2.2, 0.9, 9.4], look: [2.2, 0.2, 0] }, // proof: pulled back, you on the left
+  { c: 2.6, pos: [2.2, 1.1, 9.8], look: [2.2, 0.2, 0] },
   { c: FOLLOW_FROM, ...follow(FOLLOW_FROM), follow: true }, // portal: high above, the T-Rex walks in
   { c: FOLLOW_TO, ...follow(FOLLOW_TO), follow: true }, // behind it, as it bursts into dots
   { c: 3.95, pos: [0, 0.2, -76], look: [0, -0.4, -100] }, // through the dots to the dig site

@@ -59,10 +59,10 @@ function HomePortrait() {
     const c = xp.c;
     const t = sinceEnter();
     const rise = xp.entered ? 1 - Math.pow(1 - Math.min(1, Math.max(0, t - 0.1) / 1.5), 4) : 0;
-    const leave = smooth(c, 2.15, 2.85);
+    const leave = smooth(c, 2.58, 2.9);
     // On phones you stand behind the text, so fade back while the intro and proof read.
-    const dim = narrow ? 1 - 0.88 * bump(c, 0.75, 1.15, 2.55, 2.85) : 1;
-    material.opacity = dim * (1 - smooth(c, 2.5, 2.85)) * Math.min(1, rise * 2);
+    const dim = narrow ? 1 - 0.88 * bump(c, 0.75, 1.08, 2.6, 2.85) : 1;
+    material.opacity = dim * (1 - smooth(c, 2.65, 2.9)) * Math.min(1, rise * 2);
     g.visible = material.opacity > 0.002;
     g.position.set(
       PORTRAIT_HOME[0],

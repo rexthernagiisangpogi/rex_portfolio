@@ -4,14 +4,15 @@ import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { Suspense, useEffect, useMemo, useRef } from "react";
 import * as THREE from "three";
 
-import { darkness, DigGrid, Spores } from "@/components/experience/scene/Backdrop";
+import { DigGrid, Spores } from "@/components/experience/scene/Backdrop";
+import { darkness } from "@/components/experience/scene/ground";
 import { sample, stepBob } from "@/components/experience/scene/path";
 import { Portrait } from "@/components/experience/scene/Portrait";
 import { Screens, type ScreenProject } from "@/components/experience/scene/Screens";
 import { TRex } from "@/components/experience/scene/TRex";
 import { markSceneReady, xp } from "@/components/experience/state";
 
-const LIME = new THREE.Color("#d8f15a");
+const DAY = new THREE.Color("#3a4e1d");
 const BLACK = new THREE.Color("#111111");
 
 /** Moves the camera along the route, eased, with a little pointer parallax and the T-Rex's footfalls. */
@@ -44,17 +45,16 @@ function Rig() {
 }
 
 /**
- * The scene's background follows the chapters' ground colours: lime for your name and the
- * contact form, black for the walking T-Rex and the dig site. Fog fades far things into it.
+ * Fog fades far things into the chapters' ground colours: jungle green for your name and the contact
+ * form, black for the walking T-Rex and the dig site. The canvas itself is see-through; the
+ * ground and the landscape on it are drawn behind it by Scenery.
  */
-function Ground() {
+function Haze() {
   const { scene } = useThree();
   const color = useMemo(() => new THREE.Color(), []);
 
   useFrame(() => {
-    color.copy(LIME).lerp(BLACK, darkness(xp.c));
-    if (scene.background instanceof THREE.Color) scene.background.copy(color);
-    else scene.background = color.clone();
+    color.copy(DAY).lerp(BLACK, darkness(xp.c));
     if (scene.fog) scene.fog.color.copy(color);
   });
 
@@ -78,8 +78,8 @@ export default function Scene({ projects }: { projects: ScreenProject[] }) {
       camera={{ fov: 45, near: 0.1, far: 300, position: [0, 0, 6.2] }}
       aria-hidden
     >
-      <fog attach="fog" args={["#d8f15a", 18, 64]} />
-      <Ground />
+      <fog attach="fog" args={["#3a4e1d", 18, 64]} />
+      <Haze />
       <Rig />
       <hemisphereLight args={["#ffffff", "#2a2a24", 1.6]} />
       <directionalLight position={[2, 6, 5]} intensity={1.4} />
