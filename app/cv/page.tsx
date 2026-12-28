@@ -1,39 +1,25 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import Image from "next/image";
+import type { ReactNode } from "react";
 
-import { Block, Bullets, DocHeader, DocToolbar, Row, Sep } from "@/components/document/Parts";
-import { about } from "@/data/about";
-import { certificates } from "@/data/certificates";
-import {
-  cvObjective,
-  cvPersonal,
-  cvProfile,
-  cvReferences,
-  education,
-  experience,
-  resumeRole,
-  resumeSkills,
-} from "@/data/experience";
+import { Block, DocToolbar, Sep } from "@/components/document/Parts";
+import { cv, cvPersonalInfo } from "@/data/cv";
 import { site } from "@/data/site";
-import { getProjects, projectTypeLabels } from "@/lib/content";
-import { projectPeriod } from "@/lib/resume";
-import { formatMonth } from "@/lib/utils";
+import { cn } from "@/lib/utils";
 
 export const metadata: Metadata = {
   title: "Curriculum Vitae",
-  description: `${site.name}'s full CV: education, every project in detail, skills, certificates and references.`,
+  description: `${site.name}'s CV: objective, personal information, skills, certifications and education.`,
   alternates: { canonical: "/cv" },
 };
 
 /**
- * The full CV: longer than the one-page resume, with every project in detail, what each
- * certificate covered, interests and references. Made from the same data as /resume, so the two
- * never disagree. `npm run resume:pdf` saves it as public/cv.pdf; the Word version is
+ * Your CV, laid out like your own: name and contact line with the photo, then objective,
+ * personal information, skills, certifications and education. The text is in data/cv.ts.
+ * The "Download PDF" button gives your own file, public/cv.pdf; the Word version is
  * app/cv.docx/route.ts.
  */
 export default function CvPage() {
-  const projects = getProjects();
-
   return (
     <div
       data-doc="cv"
@@ -41,193 +27,114 @@ export default function CvPage() {
     >
       <DocToolbar files={site.cv} other={{ href: "/resume", label: "View resume" }} />
 
-      <article className="mt-6 rounded-lg border border-rule px-5 py-8 sm:px-12 sm:py-12 print:mt-0 print:rounded-none print:border-0 print:p-0 print:leading-[1.45]">
-        <DocHeader role={resumeRole} kicker="Curriculum Vitae" />
-
-        <Block title="Profile">
-          <div className="space-y-2">
-            {cvProfile.map((p) => (
-              <p key={p}>{p}</p>
-            ))}
+      <article className="mt-6 rounded-lg border border-rule px-5 py-8 sm:px-12 sm:py-12 print:mt-0 print:rounded-none print:border-0 print:p-0 print:leading-[1.35]">
+        <header className="flex items-start justify-between gap-5 max-sm:flex-col-reverse">
+          <div className="min-w-0">
+            <h1 className="font-display text-[clamp(1.45rem,0.9rem+2.1vw,2.1rem)] leading-none font-black tracking-[-0.01em] uppercase print:text-[26px]">
+              {cv.name}
+            </h1>
+            <p className="mt-3 text-meta text-graphite">
+              <a href={`tel:${cv.phone}`} className="link max-sm:table">
+                {cv.phone}
+              </a>
+              <Sep className="max-sm:hidden" />
+              <a href={`mailto:${cv.email}`} className="link max-sm:table">
+                {cv.email}
+              </a>
+              <Sep className="max-sm:hidden" />
+              <span className="max-sm:block">{cv.address}</span>
+            </p>
           </div>
+          {site.headshot && (
+            <Image
+              src={site.headshot}
+              alt=""
+              width={400}
+              height={500}
+              priority
+              sizes="7rem"
+              className="w-20 shrink-0 rounded-md border border-rule sm:w-28 print:w-[0.95in]"
+            />
+          )}
+        </header>
+
+        <Block title="Objectives" className={gap}>
+          <p>{cv.objective}</p>
         </Block>
 
-        <Block title="Career objective">
-          <p>{cvObjective}</p>
-        </Block>
-
-        {cvPersonal.length > 0 && (
-          <Block title="Personal information">
-            <dl className="grid gap-x-6 gap-y-1 sm:grid-cols-[max-content_1fr]">
-              {cvPersonal.map((f) => (
-                <div key={f.term} className="contents">
-                  <dt className="font-bold">{f.term}</dt>
-                  <dd>{f.detail}</dd>
-                </div>
-              ))}
-            </dl>
-          </Block>
-        )}
-
-        {education.length > 0 && (
-          <Block title="Education">
-            <ul className="space-y-1.5">
-              {education.map((e) => (
-                <li key={e.school}>
-                  <Row
-                    title={
-                      <>
-                        <strong className="font-bold">{e.degree}</strong>
-                        <Sep />
-                        {e.school}
-                      </>
-                    }
-                    when={
-                      <strong className="font-bold text-ink">
-                        {e.start} – {e.end}
-                      </strong>
-                    }
-                  />
-                </li>
-              ))}
-            </ul>
-          </Block>
-        )}
-
-        {experience.length > 0 && (
-          <Block title="Professional experience">
-            <ul className="space-y-5">
-              {experience.map((job) => (
-                <li key={`${job.org}-${job.start}`}>
-                  <Row
-                    title={
-                      <>
-                        <strong className="font-bold">{job.role}</strong>
-                        <Sep />
-                        {job.org}, {job.location}
-                      </>
-                    }
-                    when={
-                      <strong className="font-bold text-ink">
-                        {formatMonth(job.start)} – {job.end ? formatMonth(job.end) : "Present"}
-                      </strong>
-                    }
-                  />
-                  <p className="mt-1">{job.summary}</p>
-                  <Bullets items={job.highlights} />
-                </li>
-              ))}
-            </ul>
-          </Block>
-        )}
-
-        {/* Long, so it may run across pages; each project stays together. */}
-        <section className="mt-8 print:mt-4">
-          <h2 className="mb-3 border-b border-ink/70 pb-1.5 text-meta font-extrabold tracking-[0.04em] uppercase print:mb-2 print:pb-1">
-            Projects
-          </h2>
-          <ul className="space-y-7 print:space-y-4">
-            {projects.map((p) => (
-              <li key={p.slug} className="break-inside-avoid">
-                <Row
-                  title={
-                    <>
-                      <strong className="font-bold">{p.title}</strong>
-                      <Sep />
-                      {p.tagline}
-                    </>
-                  }
-                  when={
-                    <strong className="font-bold whitespace-nowrap text-ink">
-                      {projectPeriod(p)}
-                    </strong>
-                  }
-                />
-                <p className="text-graphite">
-                  {p.role}
-                  <Sep />
-                  {projectTypeLabels[p.type]}
-                  {p.status && (
-                    <>
-                      <Sep />
-                      {p.status}
-                    </>
-                  )}
-                </p>
-                <p className="mt-1.5">{p.summary}</p>
-                {p.resume.length > 0 && <Bullets items={p.resume} />}
-                <dl className="mt-1.5 space-y-0.5">
-                  {p.tags.length > 0 && (
-                    <div className="sm:flex sm:gap-1.5">
-                      <dt className="shrink-0 font-bold">Features:</dt>
-                      <dd>{p.tags.join(", ")}</dd>
-                    </div>
-                  )}
-                  <div className="sm:flex sm:gap-1.5">
-                    <dt className="shrink-0 font-bold">Tech:</dt>
-                    <dd>{p.tools.join(", ")}</dd>
-                  </div>
-                  <div className="sm:flex sm:gap-1.5">
-                    <dt className="shrink-0 font-bold">
-                      {p.app ? "Case study and live demo:" : "Case study:"}
-                    </dt>
-                    <dd className="[overflow-wrap:anywhere]">
-                      <Link href={`/projects/${p.slug}`} className="link">
-                        {`${site.publicUrl.replace(/^https?:\/\//, "")}/projects/${p.slug}`}
-                      </Link>
-                    </dd>
-                  </div>
-                </dl>
+        <Block title="Personal information" className={gap}>
+          <List className="sm:grid sm:grid-cols-2 sm:space-y-0 sm:gap-x-8 sm:gap-y-1.5 print:grid print:grid-cols-2 print:gap-y-0">
+            {cvPersonalInfo().map((f) => (
+              <li key={f.term}>
+                {f.term}: {f.detail}
               </li>
             ))}
-          </ul>
-        </section>
-
-        <Block title="Technical skills">
-          <dl className="space-y-1">
-            {resumeSkills.map((g) => (
-              <div key={g.group} className="sm:flex sm:gap-1.5">
-                <dt className="shrink-0 font-bold">{g.group}:</dt>
-                <dd>{g.items.join(", ")}</dd>
-              </div>
-            ))}
-          </dl>
+          </List>
         </Block>
 
-        {certificates.length > 0 && (
-          <Block title="Certifications and training">
-            <ul className="space-y-3">
-              {certificates.map((c) => (
-                <li key={c.title}>
-                  <Row
-                    title={
-                      <>
-                        <strong className="font-bold">{c.title}</strong>
-                        <Sep />
-                        {c.issuer}
-                      </>
-                    }
-                    when={formatMonth(c.date.slice(0, 7))}
-                  />
-                  <p className="text-graphite">
-                    {c.kind}. {c.description}
-                  </p>
+        <Block title="Skills" className={gap}>
+          <List className="print:grid print:grid-cols-2 print:gap-x-8">
+            {cv.skills.map((s) => (
+              <li key={s.name} className={cn(s.detail && "print:col-span-2")}>
+                <strong className="font-bold">{s.name}</strong>
+                {s.detail && <> {s.detail}</>}
+              </li>
+            ))}
+          </List>
+        </Block>
+
+        <Block title="Certifications" className={gap}>
+          <List>
+            {cv.certifications.map((c) => (
+              <li key={c.title}>
+                <strong className="font-bold">{c.title}</strong>
+                <span className="block text-meta text-graphite">{c.detail}</span>
+              </li>
+            ))}
+          </List>
+        </Block>
+
+        {cv.education.map((e) => (
+          <Block key={e.level} title={e.level} className={gap}>
+            <List>
+              {e.schools.map((s) => (
+                <li key={s.school}>
+                  <strong className="block font-bold">{s.school}</strong>
+                  {s.degree && <span className="block">{s.degree}</span>}
+                  {s.degree ? (
+                    <>
+                      <span className="block">{s.place}</span>
+                      <span className="block">{s.years}</span>
+                    </>
+                  ) : (
+                    <>
+                      <span className="block">{s.years}</span>
+                      <span className="block">{s.place}</span>
+                    </>
+                  )}
                 </li>
               ))}
-            </ul>
+            </List>
           </Block>
-        )}
+        ))}
 
-        {about.interests.length > 0 && (
-          <Block title="Interests">
-            <p>{about.interests.join(", ")}</p>
-          </Block>
-        )}
-
-        <Block title="References">
-          <p>{cvReferences}</p>
-        </Block>
+        <p className="mt-10 border-t border-ink/70 pt-3 font-semibold print:mt-4">
+          {cv.certification}
+        </p>
       </article>
     </div>
+  );
+}
+
+// Slightly closer sections on paper, so the CV fits one page like the original.
+const gap = "print:mt-3";
+
+function List({ children, className }: { children: ReactNode; className?: string }) {
+  return (
+    <ul
+      className={cn("list-disc space-y-1.5 pl-5 marker:text-graphite print:space-y-0", className)}
+    >
+      {children}
+    </ul>
   );
 }

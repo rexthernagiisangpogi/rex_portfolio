@@ -21,3 +21,8 @@ export function projectPeriod(project: Project) {
   if (!project.duration) return String(project.year);
   return project.duration.replace(/ to now$/, " – Present").replace(/ to /, " – ");
 }
+
+/** The one sentence the resume shows for a project: its first resume bullet, or its summary. */
+export function projectLine(project: Project) {
+  return project.resume[0] ?? project.summary;
+}

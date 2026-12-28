@@ -13,6 +13,7 @@ import {
   LevelFormat,
   Packer,
   Paragraph,
+  Table,
   TabStopType,
   TextRun,
   TextWrappingType,
@@ -20,6 +21,7 @@ import {
   type ParagraphChild,
 } from "docx";
 
+import { cv } from "@/data/cv";
 import { site } from "@/data/site";
 import { getResumeLinks } from "@/lib/resume";
 
@@ -31,8 +33,9 @@ const INK = "111111";
 const GREY = "555555";
 // Word measures pages in twentieths of a point: 1440 is an inch.
 const PAGE = { width: 12240, height: 15840 };
-const MARGIN = { x: 1008, y: 864 };
-const CONTENT = PAGE.width - MARGIN.x * 2;
+// The same margins as the printed PDF: 0.6 inch all round.
+const MARGIN = { x: 864, y: 864 };
+export const CONTENT = PAGE.width - MARGIN.x * 2;
 const PHOTO = { width: 92, height: 115 };
 
 export const text = (value: string) => new TextRun({ text: value });
@@ -71,56 +74,57 @@ export const bullet = (value: string) =>
     children: [text(value)],
   });
 
-/** Name, title, contact line and links, with the photo at the right. */
-export async function header(role: string, kicker?: string) {
-  const photo = site.headshot
-    ? [
-        new ImageRun({
-          type: "jpg",
-          data: await readFile(join(process.cwd(), "public", site.headshot)),
-          transformation: PHOTO,
-          altText: { name: "Photo", title: "Photo", description: `Photo of ${site.fullName}` },
-          floating: {
-            horizontalPosition: {
-              relative: HorizontalPositionRelativeFrom.MARGIN,
-              align: HorizontalPositionAlign.RIGHT,
-            },
-            verticalPosition: { relative: VerticalPositionRelativeFrom.PARAGRAPH, offset: 0 },
-            wrap: { type: TextWrappingType.NONE },
-          },
-        }),
-      ]
-    : [];
-
-  const name = [...(kicker ? [] : photo), text(site.fullName.toUpperCase())];
+/** Your photo, floating at the right margin from the top of its paragraph. */
+export async function photo() {
+  if (!site.headshot) return [];
   return [
-    ...(kicker
-      ? [
-          new Paragraph({
-            spacing: { after: 60 },
-            children: [...photo, new TextRun({ text: kicker, bold: true, color: GREY })],
-          }),
-        ]
-      : []),
-    new Paragraph({ heading: HeadingLevel.TITLE, children: name }),
+    new ImageRun({
+      type: "jpg",
+      data: await readFile(join(process.cwd(), "public", site.headshot)),
+      transformation: PHOTO,
+      altText: { name: "Photo", title: "Photo", description: `Photo of ${site.fullName}` },
+      floating: {
+        horizontalPosition: {
+          relative: HorizontalPositionRelativeFrom.MARGIN,
+          align: HorizontalPositionAlign.RIGHT,
+        },
+        verticalPosition: { relative: VerticalPositionRelativeFrom.PARAGRAPH, offset: 0 },
+        wrap: { type: TextWrappingType.NONE },
+      },
+    }),
+  ];
+}
+
+/** Name, title, contact line and links, with the photo at the right. */
+export async function header(role: string) {
+  const image = await photo();
+  return [
+    new Paragraph({
+      heading: HeadingLevel.TITLE,
+      children: [...image, text(cv.name.toUpperCase())],
+    }),
     new Paragraph({
       spacing: { after: 80 },
       children: [new TextRun({ text: role, bold: true, size: 24 })],
     }),
     new Paragraph({
       spacing: { after: 40 },
-      children: piped([link(`mailto:${site.email}`, site.email), grey(site.location)]),
+      children: piped([
+        link(`tel:${cv.phone}`, cv.phone),
+        link(`mailto:${site.email}`, site.email),
+        grey(cv.address),
+      ]),
     }),
     new Paragraph({
       // Leaves room for the photo, which hangs below this line.
-      spacing: { after: photo.length > 0 ? (kicker ? 60 : 260) : 0 },
+      spacing: { after: image.length > 0 ? 260 : 0 },
       children: piped(getResumeLinks().map((l) => link(l.href, l.label))),
     }),
   ];
 }
 
 /** A letter-size document in the shared styles. */
-export function document(title: string, description: string, children: Paragraph[]) {
+export function document(title: string, description: string, children: (Paragraph | Table)[]) {
   return new Document({
     title,
     creator: site.fullName,
@@ -129,7 +133,7 @@ export function document(title: string, description: string, children: Paragraph
       default: {
         document: {
           run: { font: FONT, size: 21, color: INK },
-          paragraph: { spacing: { line: 264 } },
+          paragraph: { spacing: { line: 252 } },
         },
         title: {
           run: { font: FONT, size: 40, bold: true, color: INK },
@@ -138,7 +142,7 @@ export function document(title: string, description: string, children: Paragraph
         heading1: {
           run: { font: FONT, size: 21, bold: true, color: INK },
           paragraph: {
-            spacing: { before: 240, after: 100 },
+            spacing: { before: 200, after: 90 },
             keepNext: true,
             border: { bottom: { style: BorderStyle.SINGLE, size: 6, color: GREY, space: 3 } },
           },

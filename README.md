@@ -57,7 +57,7 @@ and name are real; lines marked `TODO` still need your details (email, links, to
    - **Your photos** are `public/images/me/portrait.webp` (waist up, home page) and `portrait-full.webp` (head to toe, contact). Both have transparent backgrounds. The resume has its own, `resume-photo.jpg`.
 8. **`data/experience.ts`**: the resume title, summary, skills, roles and education.
 9. **`content/work/*.mdx`**: one file per project. The three included projects are samples; replace them.
-10. **The resume and CV** are the `/resume` and `/cv` pages. After changing either, run `npm run resume:pdf` (with the site running) to refresh `public/resume.pdf` and `public/cv.pdf`. The Word files, `/resume.docx` and `/cv.docx`, are made from the same data on every build. The CV's extra text (profile, objective, personal details, references) is at the bottom of `data/experience.ts`.
+10. **The resume and CV** are the `/resume` and `/cv` pages. After changing the resume, run `npm run resume:pdf` (with the site running) to refresh the PDFs for short bond, long bond and A4 paper (`public/resume.pdf`, `resume-long.pdf`, `resume-a4.pdf`). The Print button on either page fits whatever paper is chosen in the print window. `public/cv.pdf` is your own CV file: replace it to update the CV download. The Word files, `/resume.docx` and `/cv.docx`, are made from the same data on every build. The CV's text is in `data/cv.ts`.
 11. **`public/images/work/<slug>/`**: screenshots for each project. PNG, JPG and WebP are optimised by `next/image`; SVG is served as-is.
 
 The sidebar's sections, groups and counts are set in `lib/navigation.ts`. To add a home section, add it there and give its `<section>` the same `id`.

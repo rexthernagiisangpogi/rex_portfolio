@@ -1,19 +1,27 @@
-import { ArrowLeft, Download, FileText } from "lucide-react";
+import { ArrowLeft, ChevronDown, Download, FileText } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import type { ReactNode } from "react";
 
+import { PrintButton } from "@/components/document/PrintButton";
 import { CopyLinkButton } from "@/components/sections/CopyLinkButton";
-import { Button } from "@/components/ui/Button";
+import { Button, buttonVariants } from "@/components/ui/Button";
+import { cv } from "@/data/cv";
 import { site } from "@/data/site";
 import { getResumeLinks } from "@/lib/resume";
 import { cn } from "@/lib/utils";
 
 // The pieces the resume (/resume) and the CV (/cv) share, so the two documents look alike.
 
-type Files = { pdf: string; word: string; fileName: string };
+type Files = {
+  pdf: string;
+  word: string;
+  fileName: string;
+  /** The PDF on several paper sizes; without it there is one "Download PDF" button. */
+  paperSizes?: readonly { label: string; href: string; suffix: string }[];
+};
 
-/** Back link, the other document, copy link and the two downloads. Hidden when printing. */
+/** Back link, the other document, copy link, print and the downloads. Hidden when printing. */
 export function DocToolbar({
   files,
   other,
@@ -44,12 +52,36 @@ export function DocToolbar({
             Download Word
           </a>
         </Button>
-        <Button asChild size="sm">
-          <a href={files.pdf} download={`${files.fileName}.pdf`}>
-            <Download aria-hidden />
-            Download PDF
-          </a>
-        </Button>
+        <PrintButton />
+        {files.paperSizes ? (
+          <details className="group relative">
+            <summary className={cn(buttonVariants({ size: "sm" }), "cursor-pointer list-none")}>
+              <Download aria-hidden />
+              Download PDF
+              <ChevronDown aria-hidden className="transition-transform group-open:rotate-180" />
+            </summary>
+            <ul className="absolute right-0 z-20 mt-2 w-60 rounded-lg border border-rule bg-paper p-1.5 shadow-lg max-sm:right-auto max-sm:left-0">
+              {files.paperSizes.map((p) => (
+                <li key={p.href}>
+                  <a
+                    href={p.href}
+                    download={`${files.fileName}${p.suffix}.pdf`}
+                    className="block rounded-md px-3 py-2 text-meta font-semibold hover:bg-paper-raised"
+                  >
+                    {p.label}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </details>
+        ) : (
+          <Button asChild size="sm">
+            <a href={files.pdf} download={`${files.fileName}.pdf`}>
+              <Download aria-hidden />
+              Download PDF
+            </a>
+          </Button>
+        )}
       </div>
     </div>
   );
@@ -64,16 +96,20 @@ export function DocHeader({ role, kicker }: { role: string; kicker?: string }) {
         {kicker && (
           <p className="mb-2 text-meta font-semibold tracking-[0.04em] text-graphite">{kicker}</p>
         )}
-        <h1 className="font-display text-[clamp(1.45rem,0.9rem+2.1vw,2.1rem)] leading-none font-black tracking-[-0.01em] uppercase">
-          {site.fullName}
+        <h1 className="font-display text-[clamp(1.45rem,0.9rem+2.1vw,2.1rem)] leading-none font-black tracking-[-0.01em] uppercase print:text-[26px]">
+          {cv.name}
         </h1>
         <p className="mt-2 text-lede leading-snug font-semibold">{role}</p>
         <p className="mt-2 text-meta text-graphite">
-          <a href={`mailto:${site.email}`} className="link">
+          <a href={`tel:${cv.phone}`} className="link max-sm:table">
+            {cv.phone}
+          </a>
+          <Sep className="max-sm:hidden" />
+          <a href={`mailto:${site.email}`} className="link max-sm:table">
             {site.email}
           </a>
           <Sep className="max-sm:hidden" />
-          <span className="max-sm:block">{site.location}</span>
+          <span className="max-sm:block">{cv.address}</span>
         </p>
         {links.length > 0 && (
           <p className="mt-0.5 text-meta text-graphite">
@@ -96,7 +132,7 @@ export function DocHeader({ role, kicker }: { role: string; kicker?: string }) {
           height={500}
           priority
           sizes="7rem"
-          className="w-20 shrink-0 rounded-md border border-rule sm:w-28 print:w-[1.1in]"
+          className="w-20 shrink-0 rounded-md border border-rule sm:w-28 print:w-[0.95in]"
         />
       )}
     </header>

@@ -437,22 +437,19 @@ html[data-entered="1"] [data-gate] {
 }
 
 /*
- * Printing (and `npm run resume:pdf`): letter paper, white, no site chrome. Type sizes are in
- * rem, so a smaller root size scales the whole resume to fit one page.
+ * Printing (and `npm run resume:pdf`): any paper, white, no site chrome. Type sizes and spacing
+ * are in rem, so the root size sets how much fills a page: sized for short bond (letter) and A4,
+ * and larger on long bond (8.5 × 13 in) so that page is filled too, not left with a blank
+ * bottom. The height is the printable area, inside the margins.
  */
 @media print {
+  /* No fixed paper size: it follows the paper chosen in the print window. */
   @page {
-    size: letter;
     margin: 0.55in 0.6in;
   }
   html,
   body {
     background: #ffffff;
-    font-size: 13.5px;
-  }
-  /* The CV runs to several pages anyway, so it can use a more comfortable size. */
-  html:has([data-doc="cv"]),
-  html:has([data-doc="cv"]) body {
     font-size: 14.5px;
   }
   nextjs-portal {
@@ -460,5 +457,27 @@ html[data-entered="1"] [data-gate] {
   }
   a {
     text-decoration: none !important;
+  }
+}
+
+@media print and (min-height: 11.5in) {
+  html,
+  body {
+    font-size: 16px;
+  }
+}
+
+/* The CV has more lines than the resume, so it prints a little smaller to stay on one page. */
+@media print {
+  html:has([data-doc="cv"]),
+  html:has([data-doc="cv"]) body {
+    font-size: 13.5px;
+  }
+}
+
+@media print and (min-height: 11.5in) {
+  html:has([data-doc="cv"]),
+  html:has([data-doc="cv"]) body {
+    font-size: 15.5px;
   }
 }

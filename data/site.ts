@@ -27,7 +27,17 @@ export const site = {
   url: siteUrl,
   // The live address printed on the resume, so a copy made on your computer still has it.
   publicUrl: "https://rexthermacapanas.vercel.app",
-  resume: { pdf: "/resume.pdf", word: "/resume.docx", fileName: "Rexther-Macapanas-Resume" },
+  resume: {
+    pdf: "/resume.pdf",
+    word: "/resume.docx",
+    fileName: "Rexther-Macapanas-Resume",
+    // The same resume on each paper size; made by `npm run resume:pdf`.
+    paperSizes: [
+      { label: "Short bond (8.5 × 11 in)", href: "/resume.pdf", suffix: "" },
+      { label: "Long bond (8.5 × 13 in)", href: "/resume-long.pdf", suffix: "-Long" },
+      { label: "A4", href: "/resume-a4.pdf", suffix: "-A4" },
+    ],
+  },
   cv: { pdf: "/cv.pdf", word: "/cv.docx", fileName: "Rexther-Macapanas-CV" },
   github: {
     username: "your-github-username",
